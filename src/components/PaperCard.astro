@@ -1,0 +1,163 @@
+---
+import type { ScholarRecord } from '@/lib/content';
+import { getBibtex, isSelfAuthor } from '@/lib/content';
+
+interface Props {
+  paper: ScholarRecord;
+  showSummary?: boolean;
+}
+
+const { paper, showSummary = true } = Astro.props;
+
+const bibtex = getBibtex(paper);
+const teaserSrc = paper.teaser_path
+  ? paper.teaser_path.startsWith('/')
+    ? paper.teaser_path
+    : `/${paper.teaser_path}`
+  : '';
+const hasTeaser = Boolean(teaserSrc);
+
+function sourceLabel(rec: ScholarRecord): string {
+  if (rec.source_url.includes('openreview.net')) return 'OpenReview';
+  if (rec.source_url.includes('arxiv.org')) return 'arXiv';
+  if (rec.doi) return 'Paper';
+  return 'Record';
+}
+---
+
+<article class="py-5 first:pt-0 space-y-2">
+  <div class={hasTeaser ? 'grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start' : ''}>
+    {
+      hasTeaser && (
+        <div class="sm:col-span-4">
+          <img
+            src={teaserSrc}
+            alt={paper.teaser_alt || `Figure for ${paper.title}`}
+            loading="lazy"
+            decoding="async"
+            class="w-full aspect-video border object-cover"
+            style="border-color: var(--rule); background-color: var(--bg-subtle);"
+          />
+        </div>
+      )
+    }
+
+    <div class={hasTeaser ? 'sm:col-span-8 space-y-1.5' : 'space-y-1.5'}>
+      <h3 class="m-0 font-subheading text-[1.08rem] font-semibold leading-snug">
+        <a
+          href={`/publications/${paper.slug}/`}
+          class="no-underline hover:underline underline-offset-3"
+          style="color: var(--ink-primary);"
+        >
+          {paper.title}
+        </a>
+      </h3>
+
+      <p class="m-0 text-[0.94rem] leading-snug" style="color: var(--ink-secondary);">
+        {
+          paper.authorList.map((author, index) => (
+            <>
+              {index > 0 && ', '}
+              {isSelfAuthor(author) ? (
+                <strong class="font-semibold" style="color: var(--ink-primary);">
+                  {author}
+                </strong>
+              ) : (
+                <span>{author}</span>
+              )}
+            </>
+          ))
+        }
+      </p>
+
+      <p class="m-0 text-[0.92rem] leading-snug" style="color: var(--ink-muted);">
+        <em class="italic">{paper.venue || (paper.arxiv_id ? `arXiv:${paper.arxiv_id}` : 'Preprint')}</em>, {paper.year}
+      </p>
+
+      {
+        showSummary && paper.summary && (
+          <p class="m-0 pt-1 text-[0.95rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+            {paper.summary}
+          </p>
+        )
+      }
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 no-print">
+        <a href={`/publications/${paper.slug}/`} class="action-link">Details</a>
+
+        {
+          paper.source_url && (
+            <a href={paper.source_url} target="_blank" rel="noopener noreferrer" class="action-link">
+              {sourceLabel(paper)}
+            </a>
+          )
+        }
+
+        {
+          paper.arxiv_id && !paper.source_url.includes('arxiv.org') && (
+            <a
+              href={`https://arxiv.org/abs/${paper.arxiv_id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="action-link"
+            >
+              arXiv
+            </a>
+          )
+        }
+
+        {
+          paper.pdf_url && (
+            <a href={paper.pdf_url} target="_blank" rel="noopener noreferrer" class="action-link">
+              PDF
+            </a>
+          )
+        }
+
+        {
+          paper.code_url && (
+            <a href={paper.code_url} target="_blank" rel="noopener noreferrer" class="action-link">
+              {paper.code_url.includes('huggingface.co') ? 'Model / Code' : 'Code'}
+            </a>
+          )
+        }
+
+        {
+          paper.project_url && (
+            <a href={paper.project_url} target="_blank" rel="noopener noreferrer" class="action-link">
+              Project
+            </a>
+          )
+        }
+
+        {
+          paper.dataset_url && (
+            <a href={paper.dataset_url} target="_blank" rel="noopener noreferrer" class="action-link">
+              Dataset
+            </a>
+          )
+        }
+      </div>
+
+      <details class="no-print pt-0.5">
+        <summary class="action-link inline-block list-none">BibTeX</summary>
+        <div class="mt-2 space-y-2">
+          <pre class="bibtex-pre"><code>{bibtex}</code></pre>
+          <div class="flex flex-wrap gap-4">
+            <button type="button" class="action-link text-xs" data-copy-text={bibtex}>
+              <span data-copy-label>Copy BibTeX</span>
+            </button>
+            <button
+              type="button"
+              class="action-link text-xs"
+              data-download-bib={bibtex}
+              data-download-filename={`${paper.slug}.bib`}
+            >
+              Download .bib
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</article>

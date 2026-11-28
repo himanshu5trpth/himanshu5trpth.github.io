@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Himanshu Tripathi">
+  <defs>
+    <!-- Symmetrical Yellow-Shade Phthalo Green (PG36) neural cradle arc -->
+    <linearGradient id="phthaloGreenCradle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1B6B38"/>
+      <stop offset="50%" stop-color="#5E9429"/>
+      <stop offset="100%" stop-color="#1B6B38"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm editorial ivory crest with crisp hairline slate frame -->
+  <rect width="64" height="64" rx="14" fill="#FAF8F4"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#CBD5E1" stroke-width="2.2"/>
+
+  <!-- H (100% symmetrical outer editorial pillars with clean unobstructed upper cavity) -->
+  <!-- Left pillar of H (x: 11..22.5, y: 10.5..41.5) -->
+  <path
+    d="M11 10.5h11.5v2.8h-3v25.4h3v2.8H11v-2.8h3V13.3h-3v-2.8z"
+    fill="#141A26"
+  />
+  <!-- Right pillar of H (x: 41.5..53, y: 10.5..41.5) -->
+  <path
+    d="M41.5 10.5H53v2.8h-3v25.4h3v2.8H41.5v-2.8h3V13.3h-3v-2.8z"
+    fill="#141A26"
+  />
+
+  <!-- T (100% symmetrical, nested directly below H's crossbar between H's two pillars) -->
+  <path
+    d="M19.5 24.8h25v4.6h-9.7v18.1h3.7v2.8H25.5v-2.8h3.7V29.4h-9.7v-4.6z"
+    fill="#B65437"
+  />
+  <!-- Crisp centered Symbolic Square Gate at the exact H/T junction (x: 28.3..35.7) -->
+  <rect x="28.3" y="23.4" width="7.4" height="7.4" rx="1.3" fill="#B65437" stroke="#FAF8F4" stroke-width="1.2"/>
+
+  <!-- Perfectly symmetrical Yellow-Shade Phthalo Green neural cradle arc beneath H's feet & T's base -->
+  <path
+    d="M16.75 45.8 C21.5 56.2, 42.5 56.2, 47.25 45.8"
+    fill="none"
+    stroke="url(#phthaloGreenCradle)"
+    stroke-width="2.7"
+    stroke-linecap="round"
+  />
+  <circle cx="16.75" cy="45.8" r="2.6" fill="#1B6B38"/>
+  <circle cx="47.25" cy="45.8" r="2.6" fill="#1B6B38"/>
+</svg>

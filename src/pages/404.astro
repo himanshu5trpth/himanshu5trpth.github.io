@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The requested page could not be found."
+  canonicalPath="/404/"
+>
+  <section class="floating-card space-y-4">
+    <h1 class="m-0">Page not found</h1>
+    <p class="m-0 text-base leading-relaxed prose-justified max-w-xl" style="color: var(--ink-secondary);">
+      The URL you requested does not match a page on this site. You can return to the homepage or browse the research,
+      publications, and updates pages below.
+    </p>
+    <p class="m-0 pt-2 text-sm font-ui flex flex-wrap gap-x-5 gap-y-2">
+      <a href="/" class="text-link">Home</a>
+      <a href="/research/" class="text-link">Research</a>
+      <a href="/publications/" class="text-link">Publications</a>
+      <a href="/teaching/" class="text-link">Teaching</a>
+      <a href="/news/" class="text-link">Updates</a>
+    </p>
+  </section>
+</BaseLayout>

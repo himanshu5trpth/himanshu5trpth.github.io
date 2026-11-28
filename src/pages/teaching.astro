@@ -1,0 +1,274 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TalkVideoFacade from '@/components/TalkVideoFacade';
+import { SITE, TEACHING_RESEARCH_IMPACT_SLUGS } from '@/data/site';
+import { getProfileData } from '@/lib/content';
+
+const profile = getProfileData();
+const bySlug = new Map(profile.scholar.map((p) => [p.slug, p]));
+const eduPapers = TEACHING_RESEARCH_IMPACT_SLUGS.map((slug) => bySlug.get(slug)).filter(
+  (item): item is NonNullable<typeof item> => Boolean(item)
+);
+
+const teachingRows = profile.teaching || [];
+const teachingVideos = teachingRows.filter((r) => r.entry_type === 'video');
+const coursesAndWorkshops = teachingRows.filter(
+  (r) => r.entry_type === 'course' || r.entry_type === 'workshop'
+);
+const teachingAssessments = teachingRows.filter((r) => r.entry_type === 'assessment');
+
+function formatStartLabel(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+---
+
+<BaseLayout
+  title="Teaching"
+  description="How Himanshu Tripathi teaches, recorded teaching walkthroughs, courses and workshops taught, and educational-AI research supporting classroom instruction and advising."
+  canonicalPath="/teaching/"
+>
+  <div class="space-y-12 sm:space-y-14">
+    <!-- Card 1: How I Teach -->
+    <header class="floating-card space-y-4">
+      <h1 class="m-0">Teaching</h1>
+      <p class="m-0 text-[1rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
+        My teaching focuses on turning complex computer science and AI systems into transparent, hands-on workflows
+        that students can inspect and test themselves. Across graduate teaching assistantships, live technical
+        workshops, and invited seminar walkthroughs in the {SITE.labName}, I introduce every topic through a concrete
+        failure case before presenting the formal abstraction, guiding students to trace step by step how algorithms,
+        protocols, and verification rules behave on real inputs.
+      </p>
+      <div class="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3 border-t" style="border-color: var(--rule);">
+        <div class="space-y-1">
+          <span class="micro-index">HOW I TEACH</span>
+          <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+            Trace Before Abstracting
+          </p>
+          <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-muted);">
+            Start with one concrete scenario and a visible boundary of failure so students grasp why each mechanism exists before generalizing.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <span class="micro-index">CLASSROOM &amp; LABS</span>
+          <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+            Hands-On Debugging &amp; Notebooks
+          </p>
+          <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-muted);">
+            Structure labs and workshops around runnable code, packet or model traces, and explicit rubrics rather than passive slide lectures.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <span class="micro-index">STUDENT SUPPORT</span>
+          <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+            Research Applied to Instruction
+          </p>
+          <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-muted);">
+            Apply grounded retrieval research directly to course assistants, high-DFW student support, and prospective-student advising.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Card 2: Recorded Teaching & Technical Walkthroughs (Excel-driven: entry_type = 'video') -->
+    {teachingVideos.length > 0 && (
+      <section aria-labelledby="teaching-demos-heading" class="floating-card space-y-6">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">01</span>
+          <h2 id="teaching-demos-heading" class="m-0">Teaching Demonstrations &amp; Recorded Walkthroughs</h2>
+        </div>
+
+        <div class="space-y-8 divide-y" style="border-color: var(--rule);">
+          {teachingVideos.map((video) => {
+            const startLabel = formatStartLabel(video.start_seconds);
+            const thumbUrl = video.youtube_id
+              ? `https://i.ytimg.com/vi/${video.youtube_id}/hqdefault.jpg`
+              : '';
+            return (
+              <article class="pt-6 first:pt-0 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start" style="border-color: var(--rule);">
+                <div class="md:col-span-5 space-y-2">
+                  {video.youtube_id && (
+                    <TalkVideoFacade
+                      client:visible
+                      youtubeId={video.youtube_id}
+                      startSeconds={video.start_seconds}
+                      startLabel={startLabel}
+                      title={video.title}
+                      venue={video.venue}
+                      thumbnailUrl={thumbUrl}
+                    />
+                  )}
+                  <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
+                    {video.duration_label}
+                    {video.link_url && (
+                      <>
+                        {' · '}
+                        <a href={video.link_url} target="_blank" rel="noopener noreferrer" class="text-link">
+                          {video.link_label || 'Watch video'}
+                        </a>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <div class="md:col-span-7 space-y-3">
+                  <div class="space-y-0.5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 class="m-0 font-subheading text-[1.12rem] font-semibold">
+                        {video.title}
+                      </h3>
+                      <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
+                        {video.date}
+                      </span>
+                    </div>
+                    <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                      {video.role_or_instrument} · <em class="italic">{video.venue}</em>
+                    </p>
+                  </div>
+
+                  {video.topics_taught && (
+                    <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                      <strong class="font-semibold" style="color: var(--ink-primary);">What was taught.</strong>{' '}
+                      {video.topics_taught}
+                    </p>
+                  )}
+
+                  {video.how_taught && (
+                    <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                      <strong class="font-semibold" style="color: var(--ink-primary);">How it was taught.</strong>{' '}
+                      {video.how_taught}
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
+    <!-- Card 3: Courses Taught & Hands-On Workshops (Excel-driven: entry_type = 'course' | 'workshop') -->
+    {coursesAndWorkshops.length > 0 && (
+      <section aria-labelledby="experience-heading" class="floating-card space-y-5">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">02</span>
+          <h2 id="experience-heading" class="m-0">Teaching Experience &amp; Hands-On Workshops</h2>
+        </div>
+
+        <div class="divide-y" style="border-color: var(--rule);">
+          {coursesAndWorkshops.map((item) => (
+            <article class="py-5 first:pt-0 last:pb-0 space-y-2" style="border-color: var(--rule);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="m-0 font-subheading text-[1.08rem] font-semibold">
+                  {item.title}
+                </h3>
+                <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
+                  {item.date}
+                </span>
+              </div>
+              <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                {item.role_or_instrument}, <em class="italic">{item.venue}</em>
+                {item.location && <> ({item.location})</>}
+              </p>
+              {item.topics_taught && (
+                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  <strong class="font-semibold" style="color: var(--ink-primary);">Topics taught.</strong>{' '}
+                  {item.topics_taught}
+                </p>
+              )}
+              {item.how_taught && (
+                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  <strong class="font-semibold" style="color: var(--ink-primary);">Instructional format.</strong>{' '}
+                  {item.how_taught}
+                </p>
+              )}
+              {item.link_url && (
+                <p class="m-0 pt-0.5 text-sm font-ui">
+                  <a href={item.link_url} target="_blank" rel="noopener noreferrer" class="text-link">
+                    {item.link_label || 'Course materials'}
+                  </a>
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Card 4: How Research Strengthens Teaching, Student Advising & Admissions -->
+    <section aria-labelledby="research-to-teaching-heading" class="floating-card space-y-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">03</span>
+          <h2 id="research-to-teaching-heading" class="m-0">Research Impact on Teaching, Advising &amp; Admissions</h2>
+        </div>
+        <a href="/publications/?pillar=Governed%20agents" class="text-link text-sm font-ui">Related publications</a>
+      </div>
+
+      <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+        My research in grounded retrieval and governed agentic workflows directly shapes how I support classroom
+        instruction, student retention in challenging engineering courses, and university admissions advising. Through
+        projects including ACE-TA, BarkPlug, and virtual teaching assistants for petroleum engineering, my
+        collaborators and I built systems that answer coursework, lab, and campus-resource questions strictly from
+        verified syllabi and university documentation rather than ungrounded model memory.
+      </p>
+
+      {eduPapers.length > 0 && (
+        <ul class="list-none m-0 p-0 divide-y border-t" style="border-color: var(--rule);">
+          {eduPapers.map((paper) => (
+            <li class="py-4 last:pb-0 space-y-1" style="border-color: var(--rule);">
+              <p class="m-0 font-subheading text-[1.02rem] font-semibold leading-snug">
+                <a href={`/publications/${paper.slug}/`} class="text-link">
+                  {paper.title}
+                </a>
+              </p>
+              <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
+                <em class="italic">{paper.venue || `arXiv:${paper.arxiv_id}`}</em>, {paper.year}
+              </p>
+              {paper.summary && (
+                <p class="m-0 pt-0.5 text-[0.92rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+                  {paper.summary}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <!-- Card 5: Teaching Assessments & Evaluations (Auto-renders whenever rows with entry_type = 'assessment' are added in Excel) -->
+    {teachingAssessments.length > 0 && (
+      <section aria-labelledby="teaching-assessments-heading" class="floating-card space-y-4">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">04</span>
+          <h2 id="teaching-assessments-heading" class="m-0">Teaching Assessments &amp; Evaluations</h2>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {teachingAssessments.map((item) => (
+            <article class="border p-4 space-y-1.5" style="border-color: var(--rule); background-color: var(--bg-subtle);">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="m-0 font-subheading text-[1rem] font-semibold">{item.title}</h3>
+                {item.score_or_profile && (
+                  <span class="font-mono-data text-xs font-semibold" style="color: var(--accent-blue);">
+                    {item.score_or_profile}
+                  </span>
+                )}
+              </div>
+              {item.role_or_instrument && (
+                <p class="m-0 text-xs font-ui font-medium" style="color: var(--accent-terracotta);">
+                  {item.role_or_instrument}
+                </p>
+              )}
+              {item.how_taught && (
+                <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+                  {item.how_taught}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import { SITE } from '@/data/site';
+import { getProfileData } from '@/lib/content';
+
+const profile = getProfileData();
+const lastUpdated = profile.metrics?.lastUpdated || SITE.lastReviewed;
+---
+
+<footer class="py-6 border-t font-ui" style="border-color: var(--rule); background-color: var(--bg-page);">
+  <div class="page-shell flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs" style="color: var(--ink-muted);">
+    <p class="m-0">
+      {SITE.name} · Clinical AI, LLM Behavior &amp; Governed Agents · Updated {lastUpdated}
+    </p>
+    <nav aria-label="Footer academic profiles" class="flex flex-wrap gap-x-3.5 gap-y-1">
+      <a href={`mailto:${SITE.email}`} class="text-link">Send Email</a>
+      {
+        SITE.profiles.map((profile) => (
+          <a
+            href={profile.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-link"
+          >
+            {profile.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</footer>

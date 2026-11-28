@@ -1,0 +1,140 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navLinks = [
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'Research', href: '/research/', icon: 'research' },
+  { label: 'Publications', href: '/publications/', icon: 'publications' },
+  { label: 'Teaching', href: '/teaching/', icon: 'teaching' },
+  { label: 'Updates', href: '/news/', icon: 'updates' },
+] as const;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/' || currentPath === '';
+  return currentPath === href || currentPath.startsWith(href);
+}
+---
+
+<!-- Desktop & Tablet (>= 768px): Left-Edge Hover-Expanding Vertical Browser Tabs -->
+<aside
+  class="vertical-rail no-print"
+  aria-label="Primary vertical navigation"
+>
+  <nav class="flex flex-col gap-1" aria-label="Site sections">
+    {
+      navLinks.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            title={item.label}
+            class={`rail-tab ${active ? 'rail-tab-active' : ''}`}
+          >
+            {item.icon === 'home' && (
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+              </svg>
+            )}
+            {item.icon === 'research' && (
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8" />
+                <path d="M3.6 15h16.8" />
+                <path d="M12 3a14.5 14.5 0 0 0 0 18" />
+                <path d="M12 3a14.5 14.5 0 0 1 0 18" />
+              </svg>
+            )}
+            {item.icon === 'publications' && (
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                <path d="M8 7h8" />
+                <path d="M8 11h6" />
+              </svg>
+            )}
+            {item.icon === 'teaching' && (
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+                <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+                <path d="M22 10v6" />
+              </svg>
+            )}
+            {item.icon === 'updates' && (
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6h16" />
+                <path d="M4 12h10" />
+                <path d="M4 18h14" />
+                <circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none" />
+              </svg>
+            )}
+            <span class="rail-label">{item.label}</span>
+          </a>
+        );
+      })
+    }
+  </nav>
+</aside>
+
+<!-- Mobile (< 768px): Matching Floating Bottom Tab Rail (identical icons & tab card layout) -->
+<nav
+  class="mobile-dock no-print font-ui"
+  aria-label="Mobile navigation"
+>
+  {
+    navLinks.map((item) => {
+      const active = isActive(item.href);
+      return (
+        <a
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          title={item.label}
+          class={`mobile-rail-tab ${active ? 'mobile-rail-tab-active' : ''}`}
+        >
+          {item.icon === 'home' && (
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+            </svg>
+          )}
+          {item.icon === 'research' && (
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3.6 9h16.8" />
+              <path d="M3.6 15h16.8" />
+              <path d="M12 3a14.5 14.5 0 0 0 0 18" />
+              <path d="M12 3a14.5 14.5 0 0 1 0 18" />
+            </svg>
+          )}
+          {item.icon === 'publications' && (
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              <path d="M8 7h8" />
+              <path d="M8 11h6" />
+            </svg>
+          )}
+          {item.icon === 'teaching' && (
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+              <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+              <path d="M22 10v6" />
+            </svg>
+          )}
+          {item.icon === 'updates' && (
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16" />
+              <path d="M4 12h10" />
+              <path d="M4 18h14" />
+              <circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none" />
+            </svg>
+          )}
+          <span class="mobile-rail-label">{item.label}</span>
+        </a>
+      );
+    })
+  }
+</nav>

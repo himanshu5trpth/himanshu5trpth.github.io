@@ -1,0 +1,38 @@
+{
+  "name": "himanshu5trpth-github-io",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Academic portfolio for Himanshu Tripathi — Ph.D. Student in Computer Science, PATENT Lab, The University of Alabama",
+  "scripts": {
+    "validate": "node scripts/validate-workbook.mjs",
+    "predev": "node scripts/validate-workbook.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/validate-workbook.mjs",
+    "build": "astro build && node scripts/verify-dist.mjs",
+    "preview": "astro preview",
+    "test:workbook": "node scripts/test-validator.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.2.1",
+    "@astrojs/sitemap": "^3.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/newsreader": "^5.2.5",
+    "@fontsource-variable/source-sans-3": "^5.2.6",
+    "@fontsource-variable/source-serif-4": "^5.2.6",
+    "@fontsource-variable/stix-two-text": "^5.2.5",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "exceljs": "^4.4.0",
+    "lucide-react": "^0.487.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.175.0",
+    "typescript": "^5.8.0"
+  }
+}

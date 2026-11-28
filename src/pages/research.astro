@@ -1,0 +1,178 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ResearchOntologySphere from '@/components/ResearchOntologySphere';
+import TalkVideoFacade from '@/components/TalkVideoFacade';
+import { FEATURED_TALK, RESEARCH_THREADS, SITE, WORKSHOPS_AND_TEACHING } from '@/data/site';
+import { getProfileData } from '@/lib/content';
+
+const profile = getProfileData();
+const bySlug = new Map(profile.scholar.map((p) => [p.slug, p]));
+
+const threadsWithAnchors = RESEARCH_THREADS.map((thread) => ({
+  ...thread,
+  anchors: thread.anchorSlugs
+    .map((slug) => bySlug.get(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+}));
+---
+
+<BaseLayout
+  title="Research"
+  description="Research areas, dense 3D research knowledge graph, talks, and workshops by Himanshu Tripathi at the PATENT Lab, The University of Alabama."
+  canonicalPath="/research/"
+>
+  <div class="space-y-12 sm:space-y-14">
+    <!-- Card 1: Research Overview Header -->
+    <header class="floating-card space-y-3">
+      <h1 class="m-0">Research</h1>
+      <p class="m-0 text-[1rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
+        My doctoral research in the {SITE.labName} at {SITE.institution} investigates how language models and
+        multi-agent systems fail in clinical and structured decision settings, combining empirical stress-testing,
+        representation-level steering, neuro-symbolic clinical reasoning, and explicit access-control boundaries.
+      </p>
+    </header>
+
+    <!-- Card 2: Full-Width Dense 3D Research Knowledge Graph -->
+    <section aria-labelledby="kg-section-heading" class="floating-card space-y-4">
+      <h2 id="kg-section-heading" class="m-0">Research Knowledge Graph</h2>
+      <p class="m-0 text-[0.97rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+        A directed heterogeneous knowledge graph indexing entities, methods, datasets, empirical findings, limitations,
+        and typed relations across all publications. Hover or click any node to inspect paper provenance, incoming and
+        outgoing edges, and 2-hop directed walks, or evaluate any idea against the graph via lexical–semantic cosine
+        similarity, Personalized PageRank, certainty-factor propagation, and Mamdani fuzzy inference.
+      </p>
+      <ResearchOntologySphere
+        client:visible
+        graph={profile.knowledgeGraph}
+        ontology={profile.ontology}
+        sampleQueries={profile.metrics?.sampleQueries}
+      />
+    </section>
+
+    <!-- Card 3: Research Areas -->
+    <section aria-labelledby="areas-heading" class="floating-card space-y-6">
+      <h2 id="areas-heading" class="m-0">Research Areas</h2>
+
+      <div class="divide-y" style="border-color: var(--rule);">
+        {
+          threadsWithAnchors.map((thread) => (
+            <article
+              id={thread.id}
+              class="py-6 first:pt-0 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-start"
+              style="border-color: var(--rule);"
+            >
+              <div class="md:col-span-4 space-y-1.5">
+                <span class="micro-index">{thread.index}</span>
+                <h3 class="m-0 font-subheading text-[1.12rem] font-semibold">
+                  {thread.title}
+                </h3>
+                <p class="m-0 no-print">
+                  <a
+                    href={`/publications/?pillar=${encodeURIComponent(thread.key)}`}
+                    class="action-link text-xs"
+                  >
+                    Filter related papers
+                  </a>
+                </p>
+              </div>
+
+              <div class="md:col-span-8 space-y-3">
+                <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+                  {thread.summary}
+                </p>
+
+                {thread.anchors.length > 0 && (
+                  <ul class="list-none m-0 p-0 pt-1 space-y-1 text-sm font-ui">
+                    {thread.anchors.map((paper) => (
+                      <li>
+                        <a href={`/publications/${paper.slug}/`} class="text-link">
+                          {paper.title}
+                        </a>{' '}
+                        <span style="color: var(--ink-muted);">
+                          (<em class="italic">{paper.venue || `arXiv:${paper.arxiv_id}`}</em>, {paper.year})
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Card 4: Featured Talk (YouTube starting at 13:33) -->
+    <section aria-labelledby="talk-heading" class="floating-card space-y-4">
+      <h2 id="talk-heading" class="m-0">Seminar Talk</h2>
+      <article class="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
+        <div class="md:col-span-5">
+          <TalkVideoFacade
+            client:visible
+            youtubeId={FEATURED_TALK.youtubeId}
+            startSeconds={FEATURED_TALK.startSeconds}
+            startLabel={FEATURED_TALK.startLabel}
+            title={FEATURED_TALK.title}
+            venue={FEATURED_TALK.venue}
+            thumbnailUrl={FEATURED_TALK.thumbnailUrl}
+          />
+        </div>
+        <div class="md:col-span-7 space-y-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="m-0 font-subheading text-[1.1rem] font-semibold">
+              {FEATURED_TALK.title}
+            </h3>
+            <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
+              {FEATURED_TALK.date}
+            </span>
+          </div>
+          <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+            <em class="italic">{FEATURED_TALK.venue}</em> · Speaking segment begins at {FEATURED_TALK.startLabel}
+          </p>
+          <p class="m-0 text-[0.95rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+            {FEATURED_TALK.description}
+          </p>
+          <p class="m-0 pt-1 font-ui text-sm">
+            <a href={FEATURED_TALK.watchUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+              Watch on YouTube from {FEATURED_TALK.startLabel}
+            </a>
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Card 5: Workshops & Teaching -->
+    <section aria-labelledby="workshops-heading" class="floating-card space-y-4">
+      <h2 id="workshops-heading" class="m-0">Workshops & Teaching</h2>
+      <div class="divide-y" style="border-color: var(--rule);">
+        {
+          WORKSHOPS_AND_TEACHING.map((item) => (
+            <article class="py-5 first:pt-0 space-y-1.5" style="border-color: var(--rule);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="m-0 font-subheading text-[1.1rem] font-semibold">
+                  {item.title}
+                </h3>
+                <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
+                  {item.date}
+                </span>
+              </div>
+              <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                {item.role}, <em class="italic">{item.venue}</em> ({item.location})
+              </p>
+              <p class="m-0 pt-0.5 text-[0.95rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+                {item.detail}
+              </p>
+              {item.link && (
+                <p class="m-0 pt-0.5 text-sm font-ui">
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" class="text-link">
+                    {item.linkLabel}
+                  </a>
+                </p>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

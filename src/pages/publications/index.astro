@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PublicationExplorer, { type PublicationItem } from '@/components/PublicationExplorer';
+import { PATENTS, SITE } from '@/data/site';
+import { getBibtex, getProfileData } from '@/lib/content';
+
+const profile = getProfileData();
+const metrics = profile.metrics ?? SITE.scholarMetrics;
+const patents = profile.patents && profile.patents.length > 0 ? profile.patents : PATENTS;
+
+const items: PublicationItem[] = profile.scholar.map((rec) => ({
+  ...rec,
+  renderedBibtex: getBibtex(rec),
+}));
+---
+
+<BaseLayout
+  title="Publications & Patents"
+  description="Complete publication bibliography, citations, h-index, and patents for Himanshu Tripathi."
+  canonicalPath="/publications/"
+>
+  <div class="space-y-10 sm:space-y-12">
+    <header class="floating-card space-y-2.5">
+      <h1 class="m-0">Publications & Patents</h1>
+      <p class="m-0 text-[0.97rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+        Complete bibliography synchronized with{' '}
+        <a href={SITE.profiles[0].href} target="_blank" rel="noopener noreferrer" class="text-link">
+          Google Scholar
+        </a>
+        ,{' '}
+        <a href={SITE.profiles[4].href} target="_blank" rel="noopener noreferrer" class="text-link">
+          ORCID
+        </a>
+        , and{' '}
+        <a href={SITE.profiles[5].href} target="_blank" rel="noopener noreferrer" class="text-link">
+          DBLP
+        </a>
+        . Switch directly between Publications and Patents below.
+      </p>
+    </header>
+
+    <section class="floating-card" aria-label="Publications and Patents Explorer">
+      <PublicationExplorer
+        client:load
+        papers={items}
+        patents={patents}
+        metrics={metrics}
+      />
+    </section>
+  </div>
+</BaseLayout>

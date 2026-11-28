@@ -1,0 +1,178 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import AmbientDomainBackground, { type RouteKey } from '@/components/AmbientDomainBackground';
+import PageFlowChoreography from '@/components/PageFlowChoreography';
+import { SITE } from '@/data/site';
+
+export interface HighwireMetaItem {
+  name: string;
+  content: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'profile' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  highwireMeta?: HighwireMetaItem[];
+  showFlowFooter?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '/',
+  ogType = 'website',
+  jsonLd,
+  highwireMeta = [],
+  showFlowFooter = true,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = new URL(normalizedPath, SITE.domain).toString();
+const ogImageUrl = new URL(SITE.portraitJpg, SITE.domain).toString();
+const fullTitle =
+  title === SITE.name
+    ? `${SITE.name} | Ph.D. Student in Computer Science, PATENT Lab`
+    : `${title} | ${SITE.name}`;
+const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+const routeKey: RouteKey = normalizedPath.startsWith('/research')
+  ? 'research'
+  : normalizedPath.startsWith('/publications')
+    ? 'publications'
+    : normalizedPath.startsWith('/teaching')
+      ? 'teaching'
+      : normalizedPath.startsWith('/news')
+        ? 'updates'
+        : 'home';
+
+const isSubPage = routeKey !== 'home';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#F7F8FA" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={`${SITE.name} presenting research`} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {highwireMeta.map((tag) => <meta name={tag.name} content={tag.content} />)}
+
+    {
+      ldList.map((block) => (
+        <script type="application/ld+json" set:html={JSON.stringify(block)} />
+      ))
+    }
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Full-Page Ambient Scroll-Reactive Background Canvas (clearly visible between separated cards) -->
+    <AmbientDomainBackground client:load routeKey={routeKey} />
+
+    <!-- Left-Edge Hover-Expanding Vertical Tabs (Desktop) & Bottom Dock (Mobile) -->
+    <Header currentPath={normalizedPath} />
+
+    <!-- Transparent main container holding separated floating cards over the background -->
+    <main
+      id="main-content"
+      class={`relative z-10 flex-1 main-with-rail ${isSubPage ? 'subpage-offset' : 'pt-8 sm:pt-10'}`}
+    >
+      <div class="page-shell space-y-10 sm:space-y-12 pb-12">
+        <slot />
+        {showFlowFooter && <PageFlowChoreography client:load routeKey={routeKey} authorName={SITE.name} />}
+      </div>
+    </main>
+
+    <div class="relative z-10 main-with-rail">
+      <Footer />
+    </div>
+
+    <script is:inline>
+      (() => {
+        async function copyString(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              // fallback below
+            }
+          }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        document.addEventListener('click', async (event) => {
+          const copyBtn = event.target.closest('[data-copy-text]');
+          if (copyBtn) {
+            const text = copyBtn.getAttribute('data-copy-text') || '';
+            const labelEl = copyBtn.querySelector('[data-copy-label]') || copyBtn;
+            const original = copyBtn.getAttribute('data-copy-default') || labelEl.textContent || 'Copy';
+            copyBtn.setAttribute('data-copy-default', original);
+            const ok = await copyString(text);
+            labelEl.textContent = ok ? 'copied' : 'copy manually';
+            window.clearTimeout(copyBtn._copyTimer);
+            copyBtn._copyTimer = window.setTimeout(() => {
+              labelEl.textContent = original;
+            }, 1800);
+            return;
+          }
+
+          const dlBtn = event.target.closest('[data-download-bib]');
+          if (dlBtn) {
+            const content = dlBtn.getAttribute('data-download-bib') || '';
+            const filename = dlBtn.getAttribute('data-download-filename') || 'citation.bib';
+            const blob = new Blob([content], { type: 'application/x-bibtex;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

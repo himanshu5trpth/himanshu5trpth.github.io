@@ -1,0 +1,287 @@
+---
+import BaseLayout, { type HighwireMetaItem } from '@/layouts/BaseLayout.astro';
+import {
+  buildScholarlyArticleJsonLd,
+  getBibtex,
+  getProfileData,
+  isSelfAuthor,
+  type ScholarRecord,
+} from '@/lib/content';
+
+export function getStaticPaths() {
+  const profile = getProfileData();
+  return profile.scholar.map((paper) => ({
+    params: { slug: paper.slug },
+    props: { paper },
+  }));
+}
+
+interface Props {
+  paper: ScholarRecord;
+}
+
+const { paper } = Astro.props;
+const bibtex = getBibtex(paper);
+const teaserSrc = paper.teaser_path
+  ? paper.teaser_path.startsWith('/')
+    ? paper.teaser_path
+    : `/${paper.teaser_path}`
+  : '';
+const hasTeaser = Boolean(teaserSrc);
+
+function sourceLabel(rec: ScholarRecord): string {
+  if (rec.source_url.includes('openreview.net')) return 'OpenReview';
+  if (rec.source_url.includes('arxiv.org')) return 'arXiv';
+  if (rec.doi) return 'Publisher Record';
+  return 'External Record';
+}
+
+const highwireMeta: HighwireMetaItem[] = [
+  { name: 'citation_title', content: paper.title },
+  ...paper.authorList.map((author) => ({ name: 'citation_author', content: author })),
+  {
+    name: 'citation_publication_date',
+    content: paper.date_published ? paper.date_published.replace(/-/g, '/') : String(paper.year),
+  },
+];
+
+if (paper.venue) {
+  if (paper.type === 'journal') {
+    highwireMeta.push({ name: 'citation_journal_title', content: paper.venue });
+  } else if (paper.type === 'thesis') {
+    highwireMeta.push({ name: 'citation_dissertation_institution', content: paper.venue });
+  } else if (paper.type === 'conference' || paper.type === 'workshop') {
+    highwireMeta.push({ name: 'citation_conference_title', content: paper.venue });
+  }
+}
+if (paper.doi) highwireMeta.push({ name: 'citation_doi', content: paper.doi });
+if (paper.arxiv_id) highwireMeta.push({ name: 'citation_arxiv_id', content: paper.arxiv_id });
+if (paper.pdf_url) highwireMeta.push({ name: 'citation_pdf_url', content: paper.pdf_url });
+---
+
+<BaseLayout
+  title={paper.title}
+  description={paper.summary || paper.abstract.slice(0, 160)}
+  canonicalPath={`/publications/${paper.slug}/`}
+  ogType="article"
+  jsonLd={buildScholarlyArticleJsonLd(paper)}
+  highwireMeta={highwireMeta}
+>
+  <article class="space-y-10">
+    <div class="floating-card space-y-6">
+      <nav aria-label="Breadcrumb" class="no-print font-ui">
+        <a href="/publications/" class="text-link text-sm">Back to publications</a>
+      </nav>
+
+      <header class="space-y-3">
+        <h1 class="m-0 text-2xl sm:text-[1.95rem] leading-snug">{paper.title}</h1>
+
+        <p class="m-0 text-[0.98rem] leading-relaxed" style="color: var(--ink-secondary);">
+          {
+            paper.authorList.map((author, index) => (
+              <>
+                {index > 0 && ', '}
+                {isSelfAuthor(author) ? (
+                  <strong class="font-semibold" style="color: var(--ink-primary);">
+                    {author}
+                  </strong>
+                ) : (
+                  <span>{author}</span>
+                )}
+              </>
+            ))
+          }
+        </p>
+
+        <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-muted);">
+          <em class="italic">
+            {paper.venue || (paper.arxiv_id ? `arXiv preprint arXiv:${paper.arxiv_id}` : 'Preprint')}
+          </em>
+          , {paper.date_published || paper.year}
+          {paper.pillar && <> · {paper.pillar}</>}
+        </p>
+
+        {(paper.doi || paper.arxiv_id) && (
+          <p class="m-0 text-xs font-mono-data break-anywhere space-x-4" style="color: var(--ink-muted);">
+            {paper.doi && (
+              <span>
+                DOI:{' '}
+                <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noopener noreferrer" class="text-link">
+                  {paper.doi}
+                </a>
+              </span>
+            )}
+            {paper.arxiv_id && (
+              <span>
+                arXiv:{' '}
+                <a href={`https://arxiv.org/abs/${paper.arxiv_id}`} target="_blank" rel="noopener noreferrer" class="text-link">
+                  {paper.arxiv_id}
+                </a>
+              </span>
+            )}
+          </p>
+        )}
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 no-print">
+          {
+            paper.source_url && (
+              <a href={paper.source_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                {sourceLabel(paper)}
+              </a>
+            )
+          }
+          {
+            paper.pdf_url && (
+              <a href={paper.pdf_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                PDF
+              </a>
+            )
+          }
+          {
+            paper.arxiv_id && !paper.source_url.includes('arxiv.org') && (
+              <a href={`https://arxiv.org/abs/${paper.arxiv_id}`} target="_blank" rel="noopener noreferrer" class="action-link">
+                arXiv Preprint
+              </a>
+            )
+          }
+          {
+            paper.code_url && (
+              <a href={paper.code_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                {paper.code_url.includes('huggingface.co') ? 'Hugging Face Artifacts' : 'Code'}
+              </a>
+            )
+          }
+          {
+            paper.project_url && (
+              <a href={paper.project_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                Project Page
+              </a>
+            )
+          }
+          {
+            paper.dataset_url && (
+              <a href={paper.dataset_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                Dataset
+              </a>
+            )
+          }
+          {
+            paper.slides_url && (
+              <a href={paper.slides_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                Slides
+              </a>
+            )
+          }
+          {
+            paper.video_url && (
+              <a href={paper.video_url} target="_blank" rel="noopener noreferrer" class="action-link">
+                Video
+              </a>
+            )
+          }
+        </div>
+      </header>
+    </div>
+
+    <div class="floating-card space-y-8">
+      {
+        hasTeaser && (
+          <figure class="space-y-2">
+            <img
+              src={teaserSrc}
+              alt={paper.teaser_alt || `Overview figure for ${paper.title}`}
+              loading="eager"
+              decoding="async"
+              class="w-full max-h-[460px] object-contain border"
+              style="border-color: var(--rule); background-color: var(--bg-subtle);"
+            />
+            {paper.teaser_alt && (
+              <figcaption class="text-xs font-ui leading-relaxed" style="color: var(--ink-muted);">
+                {paper.teaser_alt}
+              </figcaption>
+            )}
+          </figure>
+        )
+      }
+
+      <section aria-labelledby="abstract-heading" class="space-y-2.5">
+        <h2 id="abstract-heading" class="m-0">Abstract</h2>
+        <p class="m-0 text-[1rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
+          {paper.abstract || paper.summary}
+        </p>
+      </section>
+
+      {
+        (paper.contribution || paper.limitation) && (
+          <section aria-labelledby="notes-heading" class="pt-6 border-t space-y-3" style="border-color: var(--rule);">
+            <h2 id="notes-heading" class="m-0">Notes & Scope</h2>
+            {paper.contribution && (
+              <p class="m-0 text-[0.96rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                <strong class="font-semibold" style="color: var(--ink-primary);">Contribution.</strong>{' '}
+                {paper.contribution}
+              </p>
+            )}
+            {paper.limitation && (
+              <p class="m-0 text-[0.96rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                <strong class="font-semibold" style="color: var(--ink-primary);">Limitations and open questions.</strong>{' '}
+                {paper.limitation}
+              </p>
+            )}
+          </section>
+        )
+      }
+
+      {
+        paper.relatedWork && (
+          <section aria-labelledby="related-heading" class="pt-6 border-t space-y-2" style="border-color: var(--rule);">
+            <h2 id="related-heading" class="m-0 text-lg">Related Work</h2>
+            <p class="m-0 text-sm font-ui" style="color: var(--ink-secondary);">
+              <a href={`/publications/${paper.relatedWork.slug}/`} class="text-link">
+                {paper.relatedWork.title}
+              </a>{' '}
+              (<em class="italic">{paper.relatedWork.venue}</em>, {paper.relatedWork.year})
+            </p>
+          </section>
+        )
+      }
+
+      {
+        paper.topicList.length > 0 && (
+          <section aria-labelledby="topics-heading" class="pt-6 border-t space-y-2" style="border-color: var(--rule);">
+            <h2 id="topics-heading" class="m-0 text-lg">Topics</h2>
+            <p class="m-0 text-sm font-ui leading-relaxed" style="color: var(--ink-secondary);">
+              {paper.topicList.map((topic, idx) => (
+                <>
+                  {idx > 0 && ', '}
+                  <a href={`/publications/?q=${encodeURIComponent(topic)}`} class="text-link">
+                    {topic}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="bibtex-heading" class="pt-6 border-t space-y-3" style="border-color: var(--rule);">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="bibtex-heading" class="m-0">BibTeX</h2>
+          <div class="flex flex-wrap gap-4 no-print">
+            <button type="button" class="action-link text-xs" data-copy-text={bibtex}>
+              <span data-copy-label>Copy BibTeX</span>
+            </button>
+            <button
+              type="button"
+              class="action-link text-xs"
+              data-download-bib={bibtex}
+              data-download-filename={`${paper.slug}.bib`}
+            >
+              Download .bib
+            </button>
+          </div>
+        </div>
+        <pre class="bibtex-pre"><code>{bibtex}</code></pre>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
