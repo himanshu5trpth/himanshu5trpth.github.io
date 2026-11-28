@@ -34,10 +34,8 @@ const {
 const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
 const canonicalUrl = new URL(normalizedPath, SITE.domain).toString();
 const ogImageUrl = new URL(SITE.portraitJpg, SITE.domain).toString();
-const fullTitle =
-  title === SITE.name
-    ? `${SITE.name} | Ph.D. Student in Computer Science, PATENT Lab`
-    : `${title} | ${SITE.name}`;
+const isHomePage = normalizedPath === '/';
+const fullTitle = isHomePage ? SITE.searchDisplayName : `${title} | ${SITE.searchDisplayName}`;
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 const routeKey: RouteKey = normalizedPath.startsWith('/research')
@@ -64,18 +62,23 @@ const isSubPage = routeKey !== 'home';
     <link rel="canonical" href={canonicalUrl} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#F7F8FA" />
+    <meta name="application-name" content={SITE.searchDisplayName} />
 
-    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:site_name" content={SITE.searchDisplayName} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="1000" />
     <meta property="og:image:alt" content={`${SITE.name} presenting research`} />
+    <meta name="thumbnail" content={ogImageUrl} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />

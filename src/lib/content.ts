@@ -272,40 +272,61 @@ export function formatReadableDate(dateStr: string): string {
 }
 
 export function buildProfilePageJsonLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'ProfilePage',
-    url: `${SITE.domain}/`,
-    mainEntity: {
-      '@type': 'Person',
-      '@id': `${SITE.domain}/#person`,
-      name: SITE.name,
-      jobTitle: SITE.role,
+  const portraitUrl = `${SITE.domain}${SITE.portraitJpg}`;
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${SITE.domain}/#website`,
+      name: SITE.searchDisplayName,
+      alternateName: SITE.name,
       url: `${SITE.domain}/`,
-      image: `${SITE.domain}${SITE.portraitJpg}`,
-      email: `mailto:${SITE.email}`,
-      identifier: 'https://orcid.org/0009-0009-0380-0736',
-      affiliation: {
-        '@type': 'Organization',
-        name: `${SITE.labName}, ${SITE.institution}`,
-      },
-      alumniOf: [
-        { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
-        { '@type': 'CollegeOrUniversity', name: 'Dr. A.P.J. Abdul Kalam Technical University' },
-      ],
-      knowsAbout: [
-        'Clinical AI',
-        'LLM Safety and Alignment',
-        'Gated Activation Steering',
-        'Neuro-Symbolic AI',
-        'Clinical Knowledge Graphs',
-        'Governed Agentic Systems',
-        'Healthcare NLP',
-        'Secure MLOps',
-      ],
-      sameAs: SITE.profiles.map((p) => p.href),
     },
-  };
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      name: SITE.searchDisplayName,
+      url: `${SITE.domain}/`,
+      thumbnailUrl: portraitUrl,
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: portraitUrl,
+        contentUrl: portraitUrl,
+        width: 800,
+        height: 1000,
+      },
+      mainEntity: {
+        '@type': 'Person',
+        '@id': `${SITE.domain}/#person`,
+        name: SITE.name,
+        alternateName: SITE.searchDisplayName,
+        jobTitle: SITE.role,
+        url: `${SITE.domain}/`,
+        image: portraitUrl,
+        email: `mailto:${SITE.email}`,
+        identifier: 'https://orcid.org/0009-0009-0380-0736',
+        affiliation: {
+          '@type': 'Organization',
+          name: `${SITE.labName}, ${SITE.institution}`,
+        },
+        alumniOf: [
+          { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
+          { '@type': 'CollegeOrUniversity', name: 'Dr. A.P.J. Abdul Kalam Technical University' },
+        ],
+        knowsAbout: [
+          'Clinical AI',
+          'LLM Safety and Alignment',
+          'Gated Activation Steering',
+          'Neuro-Symbolic AI',
+          'Clinical Knowledge Graphs',
+          'Governed Agentic Systems',
+          'Healthcare NLP',
+          'Secure MLOps',
+        ],
+        sameAs: SITE.profiles.map((p) => p.href),
+      },
+    },
+  ];
 }
 
 export function buildScholarlyArticleJsonLd(rec: ScholarRecord) {

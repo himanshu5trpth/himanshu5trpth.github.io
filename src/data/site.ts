@@ -1,6 +1,8 @@
 export const SITE = {
   name: 'Himanshu Tripathi',
+  searchDisplayName: 'HIMANSHU TRIPATHI',
   domain: 'https://himanshu5trpth.github.io',
+  repoUrl: 'https://github.com/himanshu5trpth/himanshu5trpth.github.io',
   role: 'Ph.D. Student in Computer Science',
   institution: 'The University of Alabama',
   department: 'Department of Computer Science',
