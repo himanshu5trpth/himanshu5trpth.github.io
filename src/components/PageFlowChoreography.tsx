@@ -162,10 +162,11 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
     return () => window.removeEventListener('scroll', updateHeadbandVisibility);
   }, [routeKey]);
 
-  // Bi-directional deliberate overscroll gate (requires pausing at page edge so normal reading never switches by accident)
+  // Bi-directional deliberate overscroll gate (blocks edge-arrival inertia & tiny nudges; triggers on 1-2 decent extra scrolls)
   useEffect(() => {
-    const THRESHOLD = 980;
-    const EDGE_REST_MS = 700;
+    const THRESHOLD = 340;
+    const MAX_WHEEL_STEP = 140;
+    const EDGE_REST_MS = 320;
 
     let lastScrollMoveTs = performance.now();
     let lastRecordedScrollY = window.scrollY;
@@ -202,7 +203,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
         if (!navigatingRef.current) {
           resetFriction();
         }
-      }, 1400);
+      }, 1800);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -220,7 +221,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
       if (e.deltaY > 0 && isAtBottom()) {
         upTensionRef.current = 0;
         setUpFriction(0);
-        downTensionRef.current = Math.min(THRESHOLD, downTensionRef.current + Math.min(95, e.deltaY));
+        downTensionRef.current = Math.min(THRESHOLD, downTensionRef.current + Math.min(MAX_WHEEL_STEP, e.deltaY));
         const pct = downTensionRef.current / THRESHOLD;
         setDownFriction(pct);
         scheduleDecay();
@@ -232,7 +233,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
       if (e.deltaY < 0 && prev && isAtTop()) {
         downTensionRef.current = 0;
         setDownFriction(0);
-        upTensionRef.current = Math.min(THRESHOLD, upTensionRef.current + Math.min(95, Math.abs(e.deltaY)));
+        upTensionRef.current = Math.min(THRESHOLD, upTensionRef.current + Math.min(MAX_WHEEL_STEP, Math.abs(e.deltaY)));
         const pct = upTensionRef.current / THRESHOLD;
         setUpFriction(pct);
         scheduleDecay();
@@ -255,15 +256,15 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
       const curY = e.touches[0]?.clientY ?? touchStartYRef.current;
       const dy = touchStartYRef.current - curY; // positive = swipe up (scroll down)
 
-      if (dy > 14 && isAtBottom()) {
-        downTensionRef.current = Math.min(THRESHOLD, downTensionRef.current + dy * 0.75);
+      if (dy > 10 && isAtBottom()) {
+        downTensionRef.current = Math.min(THRESHOLD, downTensionRef.current + dy * 1.1);
         const pct = downTensionRef.current / THRESHOLD;
         setDownFriction(pct);
         touchStartYRef.current = curY;
         scheduleDecay();
         if (pct >= 1) navigateSmoothly(next, 'down');
-      } else if (dy < -14 && prev && isAtTop()) {
-        upTensionRef.current = Math.min(THRESHOLD, upTensionRef.current + Math.abs(dy) * 0.75);
+      } else if (dy < -10 && prev && isAtTop()) {
+        upTensionRef.current = Math.min(THRESHOLD, upTensionRef.current + Math.abs(dy) * 1.1);
         const pct = upTensionRef.current / THRESHOLD;
         setUpFriction(pct);
         touchStartYRef.current = curY;
