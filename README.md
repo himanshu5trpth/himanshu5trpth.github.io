@@ -7,7 +7,7 @@
 [![Apache-2.0 Code License](https://img.shields.io/badge/Code%20License-Apache--2.0-1B6B38?style=flat)](LICENSE)
 [![All Rights Reserved Assets](https://img.shields.io/badge/Icons%20and%20Media-All%20Rights%20Reserved-B65437?style=flat)](LICENSE-ASSETS.md)
 
-The live website is published at [himanshu5trpth.github.io](https://himanshu5trpth.github.io/). This repository maintains the static academic homepage of Himanshu Tripathi, Ph.D. Student in Computer Science in the PATENT Lab at The University of Alabama. The overview below introduces [system architecture](#architecture-overview), [interactive knowledge exploration](#interactive-research-tools), [spreadsheet content updates](#workbook-schema), [build execution](#build-and-deployment), and [licensing terms](#licensing-terms).
+The live website is published at [himanshu5trpth.github.io](https://himanshu5trpth.github.io/). This repository maintains the static academic homepage of Himanshu Tripathi, Ph.D. Student in Computer Science in the PATENT Lab and BRAINS Lab at The University of Alabama. The overview below introduces [system architecture](#architecture-overview), [interactive knowledge exploration](#interactive-research-tools), [spreadsheet content updates](#workbook-schema), [build execution](#build-and-deployment), and [licensing terms](#licensing-terms).
 
 ---
 

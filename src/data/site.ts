@@ -6,7 +6,7 @@ export const SITE = {
   role: 'Ph.D. Student in Computer Science',
   institution: 'The University of Alabama',
   department: 'Department of Computer Science',
-  labName: 'PATENT Lab',
+  labName: 'PATENT Lab & BRAINS Lab',
   location: 'Tuscaloosa, Alabama',
   email: 'himanshu5triathi@gmail.com',
   portraitWebp: '/assets/public/portrait.webp',
