@@ -332,9 +332,22 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
               <button
                 type="button"
                 onClick={() => navigateSmoothly(prev, 'up')}
-                className="action-link text-xs"
+                className="action-link text-xs inline-flex items-center gap-1"
               >
-                &lt;- {prev.label}
+                <svg
+                  className="w-3.5 h-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m12 19-7-7 7-7" />
+                  <path d="M19 12H5" />
+                </svg>
+                <span>{prev.label}</span>
               </button>
             )}
             <span className="hidden sm:inline font-ui text-xs" style={{ color: 'var(--ink-muted)' }}>
@@ -411,10 +424,23 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
             </div>
 
             <span
-              className="font-ui text-xs font-medium shrink-0 self-start sm:self-end"
+              className="font-ui text-xs font-medium shrink-0 self-start sm:self-end inline-flex items-center gap-1"
               style={{ color: 'var(--accent-blue)' }}
             >
-              Open {next.label} -&gt;
+              <span>Open {next.label}</span>
+              <svg
+                className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
             </span>
           </div>
 
