@@ -173,6 +173,10 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
   // Expanded modal & right-hand panel state
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
+  const [entitySuggestionsOpen, setEntitySuggestionsOpen] = useState<boolean>(false);
+  const [ideaSuggestionsOpen, setIdeaSuggestionsOpen] = useState<boolean>(false);
+  const entitySearchWrapRef = useRef<HTMLDivElement | null>(null);
+  const ideaFormWrapRef = useRef<HTMLDivElement | null>(null);
   const [portalMounted, setPortalMounted] = useState<boolean>(false);
   const [studioMode, setStudioMode] = useState<'matcher' | 'path' | 'rules'>('matcher');
   const [rulesSubTab, setRulesSubTab] = useState<'rules' | 'fuzzy' | 'json'>('rules');
@@ -223,6 +227,31 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isExpanded]);
+
+  useEffect(() => {
+    if (!entitySuggestionsOpen && !ideaSuggestionsOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (entitySuggestionsOpen && entitySearchWrapRef.current && target && !entitySearchWrapRef.current.contains(target)) {
+        setEntitySuggestionsOpen(false);
+      }
+      if (ideaSuggestionsOpen && ideaFormWrapRef.current && target && !ideaFormWrapRef.current.contains(target)) {
+        setIdeaSuggestionsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEntitySuggestionsOpen(false);
+        setIdeaSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [entitySuggestionsOpen, ideaSuggestionsOpen]);
 
   const indexed = useMemo(() => {
     const idToIdx = new Map<string, number>();
@@ -1058,6 +1087,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
     setPinnedIdx(idx);
     setHoveredIdx(null);
     setSearchText('');
+    setEntitySuggestionsOpen(false);
     setMobileControlsOpen(false);
     focusNodeRef.current(idx);
   };
@@ -1111,6 +1141,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
     if (isExpanded) {
       setStudioMode('matcher');
       setMobileControlsOpen(false);
+      setIdeaSuggestionsOpen(false);
     }
     if (res.matchedNodes.length > 0) {
       focusNodeRef.current(res.matchedNodes[0].nodeIdx);
@@ -1192,52 +1223,62 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           ? 'var(--accent-terracotta)'
           : 'var(--ink-muted)';
 
-  // Reusable Entity Search Autocomplete Input + Optional Quick-Jump Terms
+  // Reusable Entity Search Autocomplete Input + On-Focus Quick-Jump Terms
   const renderEntitySearch = (inputId: string, showQuickEntities = false) => (
-    <div className="flex-1 min-w-[190px] space-y-1.5">
-      <div className="relative">
-        <label htmlFor={inputId} className="sr-only">
-          Search knowledge graph entities
-        </label>
-        <input
-          id={inputId}
-          type="search"
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Search entity, method, dataset, finding, or limitation…"
-          className="w-full min-h-[34px] border px-2.5 py-1 text-xs"
-          style={{
-            borderColor: 'var(--rule-strong)',
-            backgroundColor: 'var(--bg-panel)',
-            color: 'var(--ink-primary)',
-          }}
-        />
-        {searchMatches.length > 0 && (
-          <ul
-            className="absolute left-0 right-0 top-full mt-1 z-40 border list-none m-0 p-1 shadow-md max-h-56 overflow-y-auto"
-            style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
-          >
-            {searchMatches.map(({ idx, node }) => (
-              <li key={`${inputId}-${node.id}`}>
-                <button
-                  type="button"
-                  onClick={() => jumpToNode(idx)}
-                  className="w-full text-left px-2 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] cursor-pointer border-0 bg-transparent"
-                  style={{ color: 'var(--ink-primary)' }}
-                >
-                  <span className="truncate">{node.label}</span>
-                  <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
-                    {node.type}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {showQuickEntities && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]" data-quick-entities="true">
-          <span style={{ color: 'var(--ink-muted)' }}>Quick entities:</span>
+    <div ref={showQuickEntities ? entitySearchWrapRef : undefined} className="relative flex-1 min-w-[190px]">
+      <label htmlFor={inputId} className="sr-only">
+        Search knowledge graph entities
+      </label>
+      <input
+        id={inputId}
+        type="search"
+        value={searchText}
+        onFocus={() => {
+          if (showQuickEntities) setEntitySuggestionsOpen(true);
+        }}
+        onClick={() => {
+          if (showQuickEntities) setEntitySuggestionsOpen(true);
+        }}
+        onChange={(e) => setSearchText(e.target.value)}
+        placeholder="Search entity, method, dataset, finding, or limitation…"
+        className="w-full min-h-[34px] border px-2.5 py-1 text-xs"
+        style={{
+          borderColor: 'var(--rule-strong)',
+          backgroundColor: 'var(--bg-panel)',
+          color: 'var(--ink-primary)',
+        }}
+      />
+      {searchMatches.length > 0 && (
+        <ul
+          className="absolute left-0 right-0 top-full mt-1 z-40 border list-none m-0 p-1 shadow-md max-h-56 overflow-y-auto"
+          style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+        >
+          {searchMatches.map(({ idx, node }) => (
+            <li key={`${inputId}-${node.id}`}>
+              <button
+                type="button"
+                onClick={() => jumpToNode(idx)}
+                className="w-full text-left px-2 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] cursor-pointer border-0 bg-transparent"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                <span className="truncate">{node.label}</span>
+                <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
+                  {node.type}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {showQuickEntities && entitySuggestionsOpen && searchMatches.length === 0 && (
+        <div
+          data-quick-entities="true"
+          className="mt-1.5 lg:mt-0 lg:absolute lg:left-0 lg:right-0 lg:top-full lg:mt-1 z-40 border p-2 shadow-lg flex flex-wrap items-center gap-1.5 text-[11px]"
+          style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+        >
+          <span className="w-full text-[10.5px] font-medium" style={{ color: 'var(--ink-muted)' }}>
+            Quick entities:
+          </span>
           {activeSampleEntities.map((term) => (
             <button
               key={term}
@@ -1254,9 +1295,9 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
     </div>
   );
 
-  // Reusable Idea Relevance Matcher Input Form (Clear Research Work Matching Phrasing)
+  // Reusable Idea Relevance Matcher Input Form (On-Focus Sample Queries)
   const renderIdeaForm = (inputId: string, showSamples: boolean) => (
-    <div className="space-y-1.5">
+    <div ref={showSamples ? ideaFormWrapRef : undefined} className="relative space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={inputId} className="text-[11px] font-medium" style={{ color: 'var(--ink-secondary)' }}>
           See how closely your idea, topic, or abstract matches my Research Work:
@@ -1273,6 +1314,12 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           id={inputId}
           type="text"
           value={ideaInput}
+          onFocus={() => {
+            if (showSamples) setIdeaSuggestionsOpen(true);
+          }}
+          onClick={() => {
+            if (showSamples) setIdeaSuggestionsOpen(true);
+          }}
           onChange={(e) => setIdeaInput(e.target.value)}
           placeholder="Type any idea, topic, or abstract to measure how much it matches my Research Work…"
           className="flex-1 min-h-[34px] border px-2.5 py-1 text-xs sm:text-sm"
@@ -1290,15 +1337,21 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           Match My Idea
         </button>
       </form>
-      {showSamples && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span style={{ color: 'var(--ink-muted)' }}>Sample queries:</span>
+      {showSamples && ideaSuggestionsOpen && (
+        <div
+          data-sample-queries="true"
+          className="mt-1.5 lg:mt-0 lg:absolute lg:left-0 lg:right-0 lg:top-full lg:mt-1 z-40 border p-2 shadow-lg flex flex-wrap items-center gap-1.5 text-[11px]"
+          style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+        >
+          <span className="w-full text-[10.5px] font-medium" style={{ color: 'var(--ink-muted)' }}>
+            Sample queries:
+          </span>
           {activeSampleQueries.map((ex) => (
             <button
               key={ex}
               type="button"
               onClick={() => runIdeaAnalysis(ex)}
-              className="px-2 py-0.5 border rounded text-[11px] cursor-pointer transition-colors hover:bg-[var(--bg-subtle)] bg-transparent"
+              className="px-2 py-0.5 border rounded text-[11px] cursor-pointer transition-colors hover:bg-[var(--bg-subtle)] bg-transparent text-left"
               style={{ borderColor: 'var(--rule)', color: 'var(--ink-secondary)' }}
             >
               {ex}
