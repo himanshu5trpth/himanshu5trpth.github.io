@@ -1497,6 +1497,12 @@ async function buildWorkbook(outPath) {
         'Preventing medical sycophancy and hallucination in clinical LLMs; Neuro-symbolic fuzzy logic for ICU sepsis guideline compliance; Attribute-based access control and privacy for clinical agents; Maximum entropy reliability in cyber-physical infrastructure',
       notes: 'Semicolon-separated clickable sample prompts shown in the Knowledge Graph Idea Matcher (update when major new research directions are published)',
     },
+    {
+      key: 'sample_entities',
+      value:
+        'MIMIC-IV; Medical Sycophancy; Sugeno fuzzy inference; Gated Activation Steering (ITI); Agent Independence Index (AII); BarkPlug',
+      notes: 'Semicolon-separated clickable quick-jump entity terms shown beneath Jump to a specific graph entity in Expanded View',
+    },
   ];
 
   const PATENTS_ROWS = [

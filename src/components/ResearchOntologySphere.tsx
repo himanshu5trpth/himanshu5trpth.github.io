@@ -17,6 +17,7 @@ interface Props {
   graph: DenseKnowledgeGraph;
   ontology?: OntologyData;
   sampleQueries?: string[];
+  sampleEntities?: string[];
 }
 
 const MYCIN_ARCHIVE_URL = 'https://www.shortliffe.net/Buchanan-Shortliffe-1984/MYCIN%20Book.htm';
@@ -40,7 +41,16 @@ const EXAMPLE_IDEAS = [
   'Maximum entropy reliability in cyber-physical infrastructure',
 ] as const;
 
-const TYPE_HEX: Record<string, string> = {
+const EXAMPLE_ENTITIES = [
+  'MIMIC-IV',
+  'Medical Sycophancy',
+  'Sugeno fuzzy inference',
+  'Gated Activation Steering (ITI)',
+  'Agent Independence Index (AII)',
+  'BarkPlug',
+] as const;
+
+const TYPE_HEX_LIGHT: Record<string, string> = {
   Paper: '#0B4EA2',
   'World Type': '#1D4ED8',
   'Research Area': '#1E3A8A',
@@ -62,8 +72,31 @@ const TYPE_HEX: Record<string, string> = {
   System: '#334155',
 };
 
-function getColorHex(type: string): string {
-  return TYPE_HEX[type] || '#475569';
+const TYPE_HEX_DARK: Record<string, string> = {
+  Paper: '#74AEF7',
+  'World Type': '#60A5FA',
+  'Research Area': '#818CF8',
+  Concept: '#4EC4B4',
+  Method: '#A5B4FC',
+  'Evidence Gate': '#C084FC',
+  Limitation: '#F87171',
+  'Open Problem': '#FBBF24',
+  'Open Direction': '#F59E0B',
+  Finding: '#38BDF8',
+  Contribution: '#7DD3FC',
+  'Dataset / Standard': '#34D399',
+  Artifact: '#CBD5E1',
+  'Metric / Evidence': '#22D3EE',
+  'Technical Term': '#94A3B8',
+  Author: '#9CA3AF',
+  Venue: '#A1A1AA',
+  Timeline: '#A1A1AA',
+  System: '#CBD5E1',
+};
+
+function getColorHex(type: string, isDark = false): string {
+  const map = isDark ? TYPE_HEX_DARK : TYPE_HEX_LIGHT;
+  return map[type] || (isDark ? '#CBD5E1' : '#475569');
 }
 
 interface ErrorBoundaryState {
@@ -119,9 +152,11 @@ function computeFitCameraZ(width: number, height: number, fovDeg = 40, sphereRad
 const INITIAL_YAW = 0.4;
 const INITIAL_PITCH = 0.16;
 
-export default function ResearchOntologySphere({ graph, ontology, sampleQueries }: Props) {
+export default function ResearchOntologySphere({ graph, ontology, sampleQueries, sampleEntities }: Props) {
   const activeSampleQueries =
     sampleQueries && sampleQueries.length > 0 ? sampleQueries : [...EXAMPLE_IDEAS];
+  const activeSampleEntities =
+    sampleEntities && sampleEntities.length > 0 ? sampleEntities : [...EXAMPLE_ENTITIES];
   const shellRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -132,9 +167,12 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
   const [useFlatIndex, setUseFlatIndex] = useState<boolean>(false);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [isDark, setIsDark] = useState<boolean>(false);
+  const isDarkRef = useRef<boolean>(false);
 
   // Expanded modal & right-hand panel state
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
   const [portalMounted, setPortalMounted] = useState<boolean>(false);
   const [studioMode, setStudioMode] = useState<'matcher' | 'path' | 'rules'>('matcher');
   const [rulesSubTab, setRulesSubTab] = useState<'rules' | 'fuzzy' | 'json'>('rules');
@@ -157,10 +195,19 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
 
   useEffect(() => {
     setPortalMounted(true);
+    const syncTheme = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      isDarkRef.current = dark;
+      setIsDark(dark);
+    };
+    syncTheme();
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setReducedMotion(true);
       setUseFlatIndex(true);
     }
+    return () => obs.disconnect();
   }, []);
 
   useEffect(() => {
@@ -210,15 +257,13 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     }
 
     // Pick ~88 evenly distributed directed edges for ambient travelling light pulses
-    const pulseEdges: { s: number; t: number; phase: number; speed: number; colorHex: string }[] = [];
+    const pulseEdges: { s: number; t: number; phase: number; speed: number; paletteSlot: number }[] = [];
     const stride = Math.max(1, Math.floor(edgePairs.length / 88));
     for (let i = 0; i < edgePairs.length && pulseEdges.length < 88; i += stride) {
       const ep = edgePairs[i];
       const phase = ((i * 0.6180339887) % 1 + 1) % 1;
       const speed = 0.24 + ((i * 17) % 11) * 0.022;
-      const col =
-        pulseEdges.length % 3 === 0 ? '#5D84C4' : pulseEdges.length % 3 === 1 ? '#C98478' : '#5B9E91';
-      pulseEdges.push({ s: ep.s, t: ep.t, phase, speed, colorHex: col });
+      pulseEdges.push({ s: ep.s, t: ep.t, phase, speed, paletteSlot: pulseEdges.length % 3 });
     }
 
     return { idToIdx, inAdj, outAdj, edgePairs, positions, pulseEdges };
@@ -386,10 +431,10 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
 
     const wireGeo = new THREE.SphereGeometry(1.9, 32, 20);
     const wireMat = new THREE.MeshBasicMaterial({
-      color: 0xcbd5e1,
+      color: isDarkRef.current ? 0x4a4741 : 0xcbd5e1,
       wireframe: true,
       transparent: true,
-      opacity: 0.14,
+      opacity: isDarkRef.current ? 0.22 : 0.14,
     });
     globeGroup.add(new THREE.Mesh(wireGeo, wireMat));
 
@@ -407,9 +452,9 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     const bgLineGeo = new THREE.BufferGeometry();
     bgLineGeo.setAttribute('position', new THREE.BufferAttribute(bgLinePos, 3));
     const bgLineMat = new THREE.LineBasicMaterial({
-      color: 0x64748b,
+      color: isDarkRef.current ? 0x8c877c : 0x64748b,
       transparent: true,
-      opacity: 0.13,
+      opacity: isDarkRef.current ? 0.17 : 0.13,
       depthWrite: false,
     });
     const bgLines = new THREE.LineSegments(bgLineGeo, bgLineMat);
@@ -456,15 +501,16 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     const nodeColors = new Float32Array(graph.nodes.length * 3);
     const baseColors = new Float32Array(graph.nodes.length * 3);
     const tmpCol = new THREE.Color();
-    for (let i = 0; i < graph.nodes.length; i++) {
-      tmpCol.set(getColorHex(graph.nodes[i].type));
-      baseColors[i * 3] = tmpCol.r;
-      baseColors[i * 3 + 1] = tmpCol.g;
-      baseColors[i * 3 + 2] = tmpCol.b;
-      nodeColors[i * 3] = tmpCol.r;
-      nodeColors[i * 3 + 1] = tmpCol.g;
-      nodeColors[i * 3 + 2] = tmpCol.b;
-    }
+
+    const colIn = new THREE.Color();
+    const colOut = new THREE.Color();
+    const colHop2 = new THREE.Color();
+    const colPath = new THREE.Color();
+    const colQueryEdge = new THREE.Color();
+    const colMuted = new THREE.Color();
+    const colBgFade = new THREE.Color();
+    const pHeadCol = new THREE.Color();
+    const pInterpCol = new THREE.Color();
 
     const ptsGeo = new THREE.BufferGeometry();
     ptsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -480,21 +526,44 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     const pointsMesh = new THREE.Points(ptsGeo, ptsMat);
     globeGroup.add(pointsMesh);
 
+    const syncWebglTheme = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      isDarkRef.current = dark;
+      wireMat.color.setHex(dark ? 0x4a4741 : 0xcbd5e1);
+      wireMat.opacity = dark ? 0.22 : 0.14;
+      bgLineMat.color.setHex(dark ? 0x8c877c : 0x64748b);
+      colIn.set(dark ? '#4EC4B4' : '#0F766E');
+      colOut.set(dark ? '#D97757' : '#B65437');
+      colHop2.set(dark ? '#74AEF7' : '#0B4EA2');
+      colPath.set(dark ? '#E3886B' : '#C96F4B');
+      colQueryEdge.set(dark ? '#D97757' : '#C98478');
+      colMuted.set(dark ? '#3E3C37' : '#CBD5E1');
+      colBgFade.set(dark ? '#242320' : '#F5F7FA');
+      for (let i = 0; i < graph.nodes.length; i++) {
+        tmpCol.set(getColorHex(graph.nodes[i].type, dark));
+        baseColors[i * 3] = tmpCol.r;
+        baseColors[i * 3 + 1] = tmpCol.g;
+        baseColors[i * 3 + 2] = tmpCol.b;
+        nodeColors[i * 3] = tmpCol.r;
+        nodeColors[i * 3 + 1] = tmpCol.g;
+        nodeColors[i * 3 + 2] = tmpCol.b;
+      }
+      const colorAttr = ptsGeo.getAttribute('color') as THREE.BufferAttribute | undefined;
+      if (colorAttr) colorAttr.needsUpdate = true;
+    };
+    syncWebglTheme();
+
+    const webglThemeObs = new MutationObserver(() => {
+      syncWebglTheme();
+      scheduleRenderRef.current();
+    });
+    webglThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
     const beaconGeo = new THREE.SphereGeometry(0.085, 16, 16);
-    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xb65437 });
+    const beaconMat = new THREE.MeshBasicMaterial({ color: isDarkRef.current ? 0xd97757 : 0xb65437 });
     const beaconMesh = new THREE.Mesh(beaconGeo, beaconMat);
     beaconMesh.visible = false;
     globeGroup.add(beaconMesh);
-
-    const colIn = new THREE.Color('#0F766E');
-    const colOut = new THREE.Color('#B65437');
-    const colHop2 = new THREE.Color('#0B4EA2');
-    const colPath = new THREE.Color('#C96F4B');
-    const colQueryEdge = new THREE.Color('#C98478');
-    const colMuted = new THREE.Color('#CBD5E1');
-    const colBgFade = new THREE.Color('#F5F7FA');
-    const pHeadCol = new THREE.Color();
-    const pInterpCol = new THREE.Color();
 
     function updatePulses(timeSec: number) {
       const s = stateRef.current;
@@ -550,18 +619,32 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
 
       if (pathSteps && pathSteps.length > 0) {
         const total = pathSteps.length;
+        const pathHex = isDarkRef.current ? '#D97757' : '#B65437';
         for (let p = 0; p < 2; p++) {
           const globalT = ((timeSec * 0.55 + p * 0.5) % 1) * total;
           const stepNum = Math.min(total - 1, Math.floor(globalT));
           const localT = globalT - stepNum;
           const st = pathSteps[stepNum];
-          writeLightBeam(st.fromIdx, st.toIdx, localT, '#B65437', 0.38);
+          writeLightBeam(st.fromIdx, st.toIdx, localT, pathHex, 0.38);
         }
       } else {
+        const dark = isDarkRef.current;
         for (let i = 0; i < pulseEdges.length; i++) {
           const pe = pulseEdges[i];
           const t = (timeSec * pe.speed + pe.phase) % 1;
-          writeLightBeam(pe.s, pe.t, t, pe.colorHex, 0.30);
+          const slotHex =
+            pe.paletteSlot === 0
+              ? dark
+                ? '#74AEF7'
+                : '#5D84C4'
+              : pe.paletteSlot === 1
+                ? dark
+                  ? '#D97757'
+                  : '#C98478'
+                : dark
+                  ? '#4EC4B4'
+                  : '#5B9E91';
+          writeLightBeam(pe.s, pe.t, t, slotHex, 0.30);
         }
       }
 
@@ -604,7 +687,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
         beaconMesh.visible = true;
         const endIdx = pathRes.endIdx;
         beaconMesh.position.set(positions[endIdx * 3], positions[endIdx * 3 + 1], positions[endIdx * 3 + 2]);
-        beaconMat.color.set('#B65437');
+        beaconMat.color.set(isDarkRef.current ? '#D97757' : '#B65437');
         bgLineMat.opacity = 0.045;
         for (const ni of pathRes.nodeIndices) neighborSet.add(ni);
         for (const st of pathRes.steps) {
@@ -613,7 +696,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
       } else if (active !== null && active >= 0 && active < graph.nodes.length) {
         beaconMesh.visible = true;
         beaconMesh.position.set(positions[active * 3], positions[active * 3 + 1], positions[active * 3 + 2]);
-        beaconMat.color.set(getColorHex(graph.nodes[active].type));
+        beaconMat.color.set(getColorHex(graph.nodes[active].type, isDarkRef.current));
         bgLineMat.opacity = 0.055;
 
         neighborSet.add(active);
@@ -906,6 +989,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
 
     return () => {
       alive = false;
+      webglThemeObs.disconnect();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
@@ -974,7 +1058,20 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     setPinnedIdx(idx);
     setHoveredIdx(null);
     setSearchText('');
+    setMobileControlsOpen(false);
     focusNodeRef.current(idx);
+  };
+
+  const jumpToEntityTerm = (term: string) => {
+    const q = term.trim().toLowerCase();
+    let idx = graph.nodes.findIndex((n) => n.label.toLowerCase() === q);
+    if (idx < 0) idx = graph.nodes.findIndex((n) => n.label.toLowerCase().includes(q));
+    if (idx >= 0) {
+      setUseFlatIndex(false);
+      jumpToNode(idx);
+    } else {
+      setSearchText(term);
+    }
   };
 
   const adjustZoom = (factor: number) => {
@@ -1011,7 +1108,10 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     setHoveredRule(null);
     setPinnedIdx(null);
     setHoveredIdx(null);
-    if (isExpanded) setStudioMode('matcher');
+    if (isExpanded) {
+      setStudioMode('matcher');
+      setMobileControlsOpen(false);
+    }
     if (res.matchedNodes.length > 0) {
       focusNodeRef.current(res.matchedNodes[0].nodeIdx);
     }
@@ -1087,51 +1187,69 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     !analysis
       ? 'var(--ink-primary)'
       : analysis.fuzzy.score >= 60
-        ? '#5D84C4'
+        ? 'var(--accent-blue)'
         : analysis.fuzzy.score >= 35
-          ? '#C98478'
+          ? 'var(--accent-terracotta)'
           : 'var(--ink-muted)';
 
-  // Reusable Entity Search Autocomplete Input
-  const renderEntitySearch = (inputId: string) => (
-    <div className="relative flex-1 min-w-[190px]">
-      <label htmlFor={inputId} className="sr-only">
-        Search knowledge graph entities
-      </label>
-      <input
-        id={inputId}
-        type="search"
-        value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
-        placeholder="Search entity, method, dataset, finding, or limitation…"
-        className="w-full min-h-[34px] border px-2.5 py-1 text-xs"
-        style={{
-          borderColor: 'var(--rule-strong)',
-          backgroundColor: 'var(--bg-panel)',
-          color: 'var(--ink-primary)',
-        }}
-      />
-      {searchMatches.length > 0 && (
-        <ul
-          className="absolute left-0 right-0 top-full mt-1 z-40 border list-none m-0 p-1 shadow-md max-h-56 overflow-y-auto"
-          style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
-        >
-          {searchMatches.map(({ idx, node }) => (
-            <li key={`${inputId}-${node.id}`}>
-              <button
-                type="button"
-                onClick={() => jumpToNode(idx)}
-                className="w-full text-left px-2 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] cursor-pointer border-0 bg-transparent"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                <span className="truncate">{node.label}</span>
-                <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type) }}>
-                  {node.type}
-                </span>
-              </button>
-            </li>
+  // Reusable Entity Search Autocomplete Input + Optional Quick-Jump Terms
+  const renderEntitySearch = (inputId: string, showQuickEntities = false) => (
+    <div className="flex-1 min-w-[190px] space-y-1.5">
+      <div className="relative">
+        <label htmlFor={inputId} className="sr-only">
+          Search knowledge graph entities
+        </label>
+        <input
+          id={inputId}
+          type="search"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          placeholder="Search entity, method, dataset, finding, or limitation…"
+          className="w-full min-h-[34px] border px-2.5 py-1 text-xs"
+          style={{
+            borderColor: 'var(--rule-strong)',
+            backgroundColor: 'var(--bg-panel)',
+            color: 'var(--ink-primary)',
+          }}
+        />
+        {searchMatches.length > 0 && (
+          <ul
+            className="absolute left-0 right-0 top-full mt-1 z-40 border list-none m-0 p-1 shadow-md max-h-56 overflow-y-auto"
+            style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+          >
+            {searchMatches.map(({ idx, node }) => (
+              <li key={`${inputId}-${node.id}`}>
+                <button
+                  type="button"
+                  onClick={() => jumpToNode(idx)}
+                  className="w-full text-left px-2 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-[var(--bg-subtle)] cursor-pointer border-0 bg-transparent"
+                  style={{ color: 'var(--ink-primary)' }}
+                >
+                  <span className="truncate">{node.label}</span>
+                  <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
+                    {node.type}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {showQuickEntities && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]" data-quick-entities="true">
+          <span style={{ color: 'var(--ink-muted)' }}>Quick entities:</span>
+          {activeSampleEntities.map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => jumpToEntityTerm(term)}
+              className="px-2 py-0.5 border rounded text-[11px] cursor-pointer transition-colors hover:bg-[var(--bg-subtle)] bg-transparent"
+              style={{ borderColor: 'var(--rule)', color: 'var(--ink-secondary)' }}
+            >
+              {term}
+            </button>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
@@ -1215,15 +1333,15 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span
                 className="inline-block h-2 w-2 rounded-full shrink-0"
-                style={{ backgroundColor: getColorHex(activeNode.type) }}
+                style={{ backgroundColor: getColorHex(activeNode.type, isDark) }}
               />
-              <span className="font-semibold" style={{ color: getColorHex(activeNode.type) }}>
+              <span className="font-semibold" style={{ color: getColorHex(activeNode.type, isDark) }}>
                 {activeNode.type}
               </span>
               {activeNodeMatch && (
                 <span
                   className="font-mono-data text-[10px] px-1.5 py-0.5 rounded border"
-                  style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)', color: '#B65437' }}
+                  style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)', color: 'var(--accent-terracotta)' }}
                 >
                   CF +{activeNodeMatch.mycinCF.toFixed(2)} · P={Math.round(activeNodeMatch.relationProb * 100)}% ({activeNodeMatch.firedEvidence.join(' + ')})
                 </span>
@@ -1299,7 +1417,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
 
           {/* Incoming Edges */}
           <div className="border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
-            <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: '#0F766E' }}>
+            <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--accent-teal)' }}>
               Incoming Edges ({incomingList.length})
             </span>
             {incomingList.length === 0 ? (
@@ -1322,7 +1440,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
 
           {/* Outgoing Edges */}
           <div className="border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
-            <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: '#B65437' }}>
+            <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--accent-terracotta)' }}>
               Outgoing Edges ({outgoingList.length})
             </span>
             {outgoingList.length === 0 ? (
@@ -1443,7 +1561,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     style={{ color: 'var(--ink-primary)' }}
                   >
                     <span className="truncate">{node.label}</span>
-                    <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type) }}>
+                    <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
                       {node.type}
                     </span>
                   </button>
@@ -1487,7 +1605,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     style={{ color: 'var(--ink-primary)' }}
                   >
                     <span className="truncate">{node.label}</span>
-                    <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type) }}>
+                    <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
                       {node.type}
                     </span>
                   </button>
@@ -1554,7 +1672,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     >
                       {graph.nodes[st.fromIdx].label}
                     </button>
-                    <span className="font-mono-data text-[10px] px-1 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-subtle)', color: '#B65437' }}>
+                    <span className="font-mono-data text-[10px] px-1 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--accent-terracotta)' }}>
                       {st.direction === 'forward' ? `--[${st.relation}]-->` : `<--[${st.relation}]--`}
                     </span>
                     <button
@@ -1804,13 +1922,13 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     className="flex items-baseline justify-between gap-2 px-1.5 py-0.5 rounded transition-colors cursor-default"
                     style={{
                       backgroundColor:
-                        hoveredRule?.ruleId === r.ruleId ? 'rgba(201, 132, 120, 0.16)' : 'transparent',
+                        hoveredRule?.ruleId === r.ruleId ? 'rgba(217, 119, 87, 0.18)' : 'transparent',
                     }}
                   >
                     <span>
                       <strong>{r.ruleId}:</strong> {r.premise} =&gt; <strong>{r.consequent}</strong>
                     </span>
-                    <span className="shrink-0" style={{ color: '#C98478' }}>
+                    <span className="shrink-0" style={{ color: 'var(--accent-terracotta)' }}>
                       α={r.strength.toFixed(2)}
                     </span>
                   </li>
@@ -1870,7 +1988,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     </a>
                     <span
                       className="shrink-0 font-mono-data text-[11px] font-semibold px-1.5 py-0.5 rounded"
-                      style={{ backgroundColor: 'var(--bg-subtle)', color: '#5D84C4' }}
+                      style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--accent-blue)' }}
                       title={`Combined Certainty Factor CF = +${p.mycinCF.toFixed(2)}`}
                     >
                       P={Math.round(p.relationProb * 100)}%
@@ -1893,7 +2011,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                         >
                           <span
                             className="inline-block h-1.5 w-1.5 rounded-full mr-1"
-                            style={{ backgroundColor: getColorHex(sn.type) }}
+                            style={{ backgroundColor: getColorHex(sn.type, isDark) }}
                           />
                           {sn.label}
                         </button>
@@ -1920,31 +2038,31 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                   onClick={() => jumpToNode(mn.nodeIdx)}
                   className="w-full text-left border p-2.5 space-y-1 cursor-pointer bg-transparent hover:bg-[var(--bg-subtle)] transition-colors"
                   style={{
-                    borderColor: pinnedIdx === mn.nodeIdx ? '#C98478' : 'var(--rule)',
+                    borderColor: pinnedIdx === mn.nodeIdx ? 'var(--accent-terracotta)' : 'var(--rule)',
                   }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-xs font-semibold leading-snug" style={{ color: 'var(--ink-primary)' }}>
                       <span
                         className="inline-block h-2 w-2 rounded-full mr-1.5 align-middle"
-                        style={{ backgroundColor: getColorHex(mn.node.type) }}
+                        style={{ backgroundColor: getColorHex(mn.node.type, isDark) }}
                       />
                       {mn.node.label}
                     </span>
                     <span
                       className="shrink-0 font-mono-data text-[11px] font-semibold"
-                      style={{ color: '#C98478' }}
+                      style={{ color: 'var(--accent-terracotta)' }}
                     >
                       P={Math.round(mn.relationProb * 100)}%
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono-data" style={{ color: 'var(--ink-muted)' }}>
-                    <span style={{ color: getColorHex(mn.node.type) }}>{mn.node.type}</span>
+                    <span style={{ color: getColorHex(mn.node.type, isDark) }}>{mn.node.type}</span>
                     <span>CF +{mn.mycinCF.toFixed(2)}</span>
                     <span>cos {mn.vectorSim.toFixed(2)}</span>
                     <span>kw {mn.keywordScore.toFixed(2)}</span>
                     <span>PPR {mn.pprScore.toFixed(2)}</span>
-                    <span style={{ color: '#5B9E91' }}>[{mn.firedEvidence.join('+')}]</span>
+                    <span style={{ color: 'var(--accent-teal)' }}>[{mn.firedEvidence.join('+')}]</span>
                   </div>
                 </button>
               ))
@@ -1976,7 +2094,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
       {/* Bottom-left Camera Zoom & Fly-Inside Controls */}
       <div
         className="absolute bottom-3 left-3 z-10 flex items-center gap-1 p-1 border font-mono-data text-[11px]"
-        style={{ backgroundColor: 'rgba(255, 255, 255, 0.94)', borderColor: 'var(--rule-strong)' }}
+        style={{ backgroundColor: 'var(--bg-overlay)', borderColor: 'var(--rule-strong)' }}
       >
         <button
           type="button"
@@ -2024,17 +2142,17 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
       <div
         className="pointer-events-none absolute bottom-3 right-3 hidden sm:flex flex-wrap items-center gap-3 px-2.5 py-1 border text-[10.5px] font-mono-data"
         style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.93)',
+          backgroundColor: 'var(--bg-overlay)',
           borderColor: 'var(--rule)',
           color: 'var(--ink-muted)',
         }}
       >
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: '#0F766E' }} />
+          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-teal)' }} />
           incoming
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: '#B65437' }} />
+          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-terracotta)' }} />
           {pathResult?.found
             ? 'shortest path'
             : analysis && activeIdx === null
@@ -2042,7 +2160,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
               : 'outgoing'}
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: '#0B4EA2' }} />
+          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-blue)' }} />
           2-hop walk
         </span>
         <span>{isExpanded ? 'Drag orbit · Wheel zoom' : 'Drag orbit · Ctrl+Wheel zoom'}</span>
@@ -2055,8 +2173,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
     isExpanded && portalMounted
       ? createPortal(
           <div
-            className="fixed inset-0 z-[95] flex items-center justify-center p-2 sm:p-4 font-ui"
-            style={{ backgroundColor: 'rgba(15, 23, 42, 0.56)' }}
+            className="fixed inset-0 z-[95] flex items-center justify-center p-0 sm:p-4 font-ui"
+            style={{ backgroundColor: isDark ? 'rgba(10, 9, 8, 0.74)' : 'rgba(15, 23, 42, 0.56)' }}
             role="dialog"
             aria-modal="true"
             aria-label="Expanded Directed Heterogeneous Knowledge Graph and Relevance Explorer"
@@ -2065,15 +2183,15 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
             }}
           >
             <div
-              className="w-full h-full max-w-[1520px] max-h-[95dvh] border shadow-2xl flex flex-col overflow-hidden"
+              className="w-full h-full max-w-[1520px] max-h-[100dvh] sm:max-h-[95dvh] border shadow-2xl flex flex-col overflow-hidden"
               style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
             >
-              {/* Modal Top Bar (clean single horizontal row, zero awkward wrapping) */}
+              {/* Modal Top Bar: Title + Close always pinned on top row on mobile; tools wrap cleanly */}
               <div
-                className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b shrink-0"
+                className="flex flex-wrap md:flex-nowrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b shrink-0"
                 style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-subtle)' }}
               >
-                <div className="min-w-0 flex items-baseline gap-2.5">
+                <div className="min-w-0 flex-1 flex items-baseline gap-2.5 order-1">
                   <h2 className="m-0 font-display text-base sm:text-lg font-semibold leading-tight truncate">
                     Research Knowledge Graph
                   </h2>
@@ -2082,7 +2200,16 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto order-3 md:order-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileControlsOpen((v) => !v)}
+                    data-toggle-mobile-search="true"
+                    className={`quiet-control text-xs lg:hidden ${mobileControlsOpen ? 'quiet-control-active' : ''}`}
+                    style={{ minHeight: '30px', padding: '0.18rem 0.6rem' }}
+                  >
+                    {mobileControlsOpen ? 'Hide Search' : 'Search & Idea'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => setStudioMode((m) => (m === 'path' ? 'matcher' : 'path'))}
@@ -2118,21 +2245,24 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                   >
                     {showList ? '3D view' : 'Index'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsExpanded(false)}
-                    className="quiet-control quiet-control-active text-xs"
-                    style={{ minHeight: '30px', padding: '0.18rem 0.65rem' }}
-                    aria-label="Close expanded knowledge graph"
-                  >
-                    Close
-                  </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded(false)}
+                  data-close-expanded-kg="true"
+                  className="quiet-control quiet-control-active text-xs shrink-0 order-2 md:order-3"
+                  style={{ minHeight: '30px', padding: '0.18rem 0.7rem' }}
+                  aria-label="Close expanded knowledge graph"
+                >
+                  Close
+                </button>
               </div>
 
-              {/* Clean Top-Aligned Dual Controls Strip: Entity Search (left) + Idea Matcher (right) */}
+              {/* Clean Top-Aligned Dual Controls Strip: Always shown on Desktop (lg+); toggled drawer on Mobile so 3D graph dominates viewport */}
               <div
-                className="px-4 sm:px-5 py-2.5 border-b shrink-0"
+                data-expanded-controls="true"
+                className={`${mobileControlsOpen ? 'block max-h-[42dvh] overflow-y-auto' : 'hidden'} lg:block lg:max-h-none lg:overflow-visible px-4 sm:px-5 py-2.5 border-b shrink-0`}
                 style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
@@ -2140,7 +2270,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     <span className="block text-[11px] font-medium" style={{ color: 'var(--ink-secondary)' }}>
                       Jump to a specific graph entity:
                     </span>
-                    {renderEntitySearch('kg-search-expanded')}
+                    {renderEntitySearch('kg-search-expanded', true)}
                   </div>
                   <div className="lg:col-span-8">{renderIdeaForm('kg-idea-query-expanded', true)}</div>
                 </div>
@@ -2154,7 +2284,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                   style={{ borderColor: 'var(--rule)' }}
                 >
                   <div
-                    className="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b"
+                    className="flex items-center gap-1.5 px-3 sm:px-4 py-2 border-b overflow-x-auto sm:flex-wrap"
                     style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-subtle)' }}
                   >
                     {FILTER_TYPES.map((t) => {
@@ -2165,14 +2295,14 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                           type="button"
                           aria-pressed={active}
                           onClick={() => setFilterType(t)}
-                          className={`quiet-control text-[11px] ${active ? 'quiet-control-active' : ''}`}
+                          className={`quiet-control text-[11px] shrink-0 ${active ? 'quiet-control-active' : ''}`}
                           style={{ minHeight: '24px', padding: '0.1rem 0.45rem' }}
                         >
                           {t !== 'All' && (
                             <span
                               aria-hidden="true"
                               className="inline-block h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: active ? 'var(--bg-panel)' : getColorHex(t) }}
+                              style={{ backgroundColor: active ? 'var(--bg-panel)' : getColorHex(t, isDark) }}
                             />
                           )}
                           {t}
@@ -2200,7 +2330,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                               style={{ borderColor: 'var(--rule)', color: 'var(--ink-primary)' }}
                             >
                               <span className="truncate">{node.label}</span>
-                              <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type) }}>
+                              <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
                                 {node.type}
                               </span>
                             </button>
@@ -2354,7 +2484,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     <span
                       aria-hidden="true"
                       className="inline-block h-2 w-2 rounded-full"
-                      style={{ backgroundColor: active ? 'var(--bg-panel)' : getColorHex(t) }}
+                      style={{ backgroundColor: active ? 'var(--bg-panel)' : getColorHex(t, isDark) }}
                     />
                   )}
                   {t}
@@ -2388,7 +2518,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries 
                     style={{ borderColor: 'var(--rule)', color: 'var(--ink-primary)' }}
                   >
                     <span className="truncate">{node.label}</span>
-                    <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type) }}>
+                    <span className="text-[10px] shrink-0 font-mono-data" style={{ color: getColorHex(node.type, isDark) }}>
                       {node.type}
                     </span>
                   </button>

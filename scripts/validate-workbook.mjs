@@ -849,6 +849,14 @@ export async function validateAndNormalizeWorkbook({
       'Attribute-based access control and privacy for clinical agents',
       'Maximum entropy reliability in cyber-physical infrastructure',
     ],
+    sampleEntities: [
+      'MIMIC-IV',
+      'Medical Sycophancy',
+      'Sugeno fuzzy inference',
+      'Gated Activation Steering (ITI)',
+      'Agent Independence Index (AII)',
+      'BarkPlug',
+    ],
   };
   const metricsSheet = workbook.getWorksheet('Profile Metrics');
   if (metricsSheet) {
@@ -863,6 +871,9 @@ export async function validateAndNormalizeWorkbook({
       else if (k === 'sample_queries') {
         const parsed = v.split(';').map((s) => s.trim()).filter(Boolean);
         if (parsed.length > 0) metrics.sampleQueries = parsed;
+      } else if (k === 'sample_entities') {
+        const parsed = v.split(';').map((s) => s.trim()).filter(Boolean);
+        if (parsed.length > 0) metrics.sampleEntities = parsed;
       }
     }
   }

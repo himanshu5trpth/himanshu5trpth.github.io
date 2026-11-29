@@ -17,7 +17,7 @@ This section summarizes the static site stack, navigation layout, and privacy ch
 
 ### Static Rendering and Navigation
 
-The site utilizes Astro for static generation, React for interactive panels, Tailwind CSS for layout rules, and Three.js for WebGL graphics. On screens wider than 767 pixels, navigation collapses into a vertical icon rail on the left edge, and on narrower screens it shifts to a rounded bottom bar across Home, Research, Publications, Teaching, and Updates. Scrolling past a boundary waits for a brief rest period before advancing to the next page or returning to the bottom of the previous page, preventing accidental jumps while reading. Having examined navigation flow, we next inspect how scholarly records and teaching pages are rendered.
+The site utilizes Astro for static generation, React for interactive panels, Tailwind CSS for layout rules, and Three.js for WebGL graphics. Visual tokens adapt between light editorial paper and warm charcoal dark surfaces from the active browser theme preference, paired with one top-right switch for manual override. On screens wider than 767 pixels, navigation collapses into a vertical icon rail on the left edge, and on narrower screens it shifts to a rounded bottom bar across Home, Research, Publications, Teaching, and Updates. Scrolling past a boundary waits 320 milliseconds to filter arrival inertia and advances after one or two deliberate extra scrolls. Having examined navigation flow, we next inspect how scholarly records and teaching pages are rendered.
 
 ### Publications, Teaching, and Updates
 
@@ -31,7 +31,7 @@ Two Node scripts guard every build against malformed input and accidental file e
 
 ## Interactive Research Tools
 
-This section explains how publications become an inspectable three-dimensional graph and how client-side relevance scoring evaluates new research topics. We review [graph construction](#directed-heterogeneous-knowledge-graph) and [relevance scoring](#client-side-idea-relevance-scoring) with examples from clinical informatics.
+This section explains how publications form a three-dimensional graph and why hybrid symbolic inference outperforms hosted models on static pages. We examine [graph construction](#directed-heterogeneous-knowledge-graph), [relevance scoring](#client-side-idea-relevance-scoring), and [why rule-based PageRank and fuzzy logic maximize efficiency](#why-rule-based-pagerank-and-fuzzy-logic-maximize-efficiency).
 
 ### Directed Heterogeneous Knowledge Graph
 
@@ -39,7 +39,15 @@ During validation, the build script converts every visible publication row into 
 
 ### Client-Side Idea Relevance Scoring
 
-When a visitor enters a topic string in the Idea Matcher, the browser computes entity and publication alignment locally without contacting external servers. The scoring module combines domain concept axes, IDF-weighted character subword n-grams, and stemmed term frequencies with exact keyword matching, then diffuses initial weights through Personalized PageRank at damping factor 0.85 across forward and reverse graph edges. Evidence combination via certainty-factor propagation inspired by Stanford MYCIN feeds a nine-rule Mamdani fuzzy inference engine that defuzzifies alignment through center-of-gravity integration and exports live JSON rules. All underlying papers, concepts, and queries trace back to the single workbook described in the next section.
+When a visitor enters a topic string in the Idea Matcher, the browser computes entity and publication alignment locally without contacting external servers. The scoring engine combines domain concept axes, IDF-weighted character subword n-grams, and stemmed term frequencies with exact keyword matching, then diffuses initial weights through Personalized PageRank at damping factor 0.85 across forward and reverse graph edges. Evidence combination via certainty-factor propagation inspired by Stanford MYCIN feeds a nine-rule Mamdani fuzzy inference engine that defuzzifies alignment through center-of-gravity integration and exports live JSON rules. We next examine why this combination achieves maximum efficiency under static hosting constraints.
+
+### Why Rule-Based PageRank and Fuzzy Logic Maximize Efficiency
+
+Static GitHub Pages hosting provides zero server runtime and zero GPU memory, making hosted dense vector databases and remote LLM rerankers impractical in latency, cost, and availability. First, hybrid lexical vectors paired with sparse Personalized PageRank execute in linear graph edge time and finish in milliseconds inside browser JavaScript because the full corpus contains hundreds of entities rather than millions of web documents. For instance, a short query on clinical guideline auditing traverses shared MIMIC-IV and method nodes through multi-hop random walks to retrieve relevant sepsis findings even when surface phrasing differs.
+
+Second, rule-based Certainty-Factor Propagation replaces opaque linear weight sums with bounded associative evidence reinforcement inspired by Stanford MYCIN. Additive scoring lets noisy single-signal overlaps mask weak coverage, whereas certainty-factor rules require corroboration across lexical similarity, keyword hits, and Personalized PageRank diffusion while keeping posterior entity probabilities strictly between zero and one. Every matched publication lists the exact rules that fired, giving readers direct provenance instead of an unexplainable embedding cosine value.
+
+Third, Mamdani Fuzzy Inference prevents sharp cutoff artifacts near fixed numerical thresholds. When a submitted idea bridges software engineering and clinical safety, linguistic sets (`Distinct`, `Tangential`, `Adjacent`, `Strong`, and `Direct`) evaluated across nine deterministic IF-THEN rules preserve smooth sensitivity and compute a repeatable center-of-gravity percentage on 0 to 100. Storing rules as inspectable objects rather than trained neural weights keeps bundle size minimal and traces every computed score back to [the workbook schema](#workbook-schema) below.
 
 ---
 
@@ -88,7 +96,7 @@ Six sheets store all academic records, metrics, curated ontology bridges, patent
 | `Scholar` | Publications, preprints, abstracts, contributions, and limitations | Publications list, individual paper routes, BibTeX, and 3D Knowledge Graph |
 | `News & Events` | Talks, conference sessions, acceptances, and social posts | Homepage Updates block and `/news/` archive |
 | `Ontology KG` | Curated world types, concepts, methods, evidence gates, and open problems | 3D Research Knowledge Graph and JSON rule inspector |
-| `Profile Metrics` | Citations, h-index, footer update month, and Idea Matcher sample queries | Citation boxes, footer date, and clickable query chips |
+| `Profile Metrics` | Citations, h-index, footer update month, sample queries, and quick entity terms | Citation boxes, footer date, query chips, and entity jump terms |
 | `Patents` | Granted patents and published applications | Homepage patent list and `/publications/` Patents view |
 | `Teaching` | Recorded walkthrough videos, TA courses, workshops, and teaching assessments | `/teaching/` course, workshop, video, and assessment cards |
 

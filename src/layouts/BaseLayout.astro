@@ -69,6 +69,24 @@ const isSubPage = routeKey !== 'home';
     <meta name="theme-color" content="#F7F8FA" />
     <meta name="application-name" content={SITE.searchDisplayName} />
 
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('ht-theme');
+          const prefersDark =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#1C1B19' : '#F7F8FA');
+        } catch {
+          // ignore
+        }
+      })();
+    </script>
+
     <meta property="og:site_name" content={SITE.searchDisplayName} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
@@ -95,6 +113,49 @@ const isSubPage = routeKey !== 'home';
   <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
+    <!-- Top-Right Theme Switcher (Follows Browser/OS Dark Mode by Default, Single Explicit Toggle) -->
+    <button
+      id="theme-toggle-btn"
+      type="button"
+      class="theme-toggle-btn no-print"
+      aria-label="Switch color theme"
+      title="Toggle light or dark mode"
+      data-theme-toggle="true"
+    >
+      <svg
+        class="theme-icon-sun w-4 h-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </svg>
+      <svg
+        class="theme-icon-moon w-4 h-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+    </button>
+
     <!-- Full-Page Ambient Scroll-Reactive Background Canvas (clearly visible between separated cards) -->
     <AmbientDomainBackground client:load routeKey={routeKey} />
 
@@ -104,7 +165,7 @@ const isSubPage = routeKey !== 'home';
     <!-- Transparent main container holding separated floating cards over the background -->
     <main
       id="main-content"
-      class={`relative z-10 flex-1 main-with-rail ${isSubPage ? 'subpage-offset' : 'pt-8 sm:pt-10'}`}
+      class={`relative z-10 flex-1 main-with-rail ${isSubPage ? 'subpage-offset' : 'pt-14 sm:pt-10'}`}
     >
       <div class="page-shell space-y-10 sm:space-y-12 pb-12">
         <slot />
@@ -118,6 +179,50 @@ const isSubPage = routeKey !== 'home';
 
     <script is:inline>
       (() => {
+        const applyTheme = (theme) => {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#1C1B19' : '#F7F8FA');
+          const toggle = document.getElementById('theme-toggle-btn');
+          if (toggle) {
+            const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+            toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+          }
+        };
+
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+        const toggleBtn = document.getElementById('theme-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            try {
+              localStorage.setItem('ht-theme', next);
+            } catch {
+              // ignore
+            }
+            applyTheme(next);
+          });
+        }
+
+        if (typeof window.matchMedia === 'function') {
+          const mq = window.matchMedia('(prefers-color-scheme: dark)');
+          const onSystemChange = (e) => {
+            try {
+              const saved = localStorage.getItem('ht-theme');
+              if (saved === 'dark' || saved === 'light') return;
+            } catch {
+              // ignore
+            }
+            applyTheme(e.matches ? 'dark' : 'light');
+          };
+          if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSystemChange);
+          else if (typeof mq.addListener === 'function') mq.addListener(onSystemChange);
+        }
+
         async function copyString(text) {
           if (navigator.clipboard && window.isSecureContext) {
             try {

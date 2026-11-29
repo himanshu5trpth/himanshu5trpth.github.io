@@ -137,6 +137,7 @@ export interface ProfileMetrics {
   hIndex: number;
   lastUpdated: string;
   sampleQueries?: string[];
+  sampleEntities?: string[];
 }
 
 export interface PatentRecord {

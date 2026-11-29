@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   evalOutputSet,
   FUZZY_OUTPUT_SETS,
@@ -13,13 +13,20 @@ interface Props {
   compact?: boolean;
 }
 
-// Soft pastel academic palette for linguistic sets & chart readability
-const SET_COLORS: Record<FuzzyOutputSetName, string> = {
+const SET_COLORS_LIGHT: Record<FuzzyOutputSetName, string> = {
   Distinct: '#94A3B8',
   Tangential: '#D9A066',
   Adjacent: '#C98478',
   Strong: '#5B9E91',
   Direct: '#5D84C4',
+};
+
+const SET_COLORS_DARK: Record<FuzzyOutputSetName, string> = {
+  Distinct: '#9F9A90',
+  Tangential: '#E0AF75',
+  Adjacent: '#D97757',
+  Strong: '#4EC4B4',
+  Direct: '#74AEF7',
 };
 
 const SET_CENTERS: Record<FuzzyOutputSetName, number> = {
@@ -31,17 +38,24 @@ const SET_CENTERS: Record<FuzzyOutputSetName, number> = {
 };
 
 /**
- * Interactive Mamdani Fuzzy Inference Visualization (Soft Pastel Palette):
- * 1. Continuous soft pastel fuzzy alignment gradient bar with Center of Gravity (z*) needle
+ * Interactive Mamdani Fuzzy Inference Visualization (Light Pastel + Claude Dark Mineral):
+ * 1. Continuous fuzzy alignment gradient bar with Center of Gravity (z*) needle
  * 2. Interactive SVG aggregated membership envelope mu_agg(z) over z in [0, 100]
- *    - Reference triangular/trapezoidal output linguistic sets
- *    - Clipped & max-aggregated pastel fuzzy envelope
- *    - Highlighted rule trapezoid on rule hover
- *    - Interactive pointer scrub crosshair inspecting exact z and mu(z)
  */
 export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, compact = false }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hoverZ, setHoverZ] = useState<number | null>(null);
+  const [isDark, setIsDark] = useState<boolean>(false);
+
+  useEffect(() => {
+    const sync = () => setIsDark(document.documentElement.dataset.theme === 'dark');
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
+  }, []);
+
+  const setColors = isDark ? SET_COLORS_DARK : SET_COLORS_LIGHT;
 
   const W = 440;
   const H = compact ? 132 : 162;
@@ -62,9 +76,9 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
         const mu = evalOutputSet(name, z);
         pts.push(`${z === 0 ? 'M' : 'L'}${toX(z).toFixed(1)},${toY(mu).toFixed(1)}`);
       }
-      return { name, d: pts.join(' '), color: SET_COLORS[name] };
+      return { name, d: pts.join(' '), color: setColors[name] };
     });
-  }, [plotW, plotH]);
+  }, [plotW, plotH, setColors]);
 
   const aggAreaPath = useMemo(() => {
     const pts: string[] = [`M${toX(0).toFixed(1)},${toY(0).toFixed(1)}`];
@@ -112,26 +126,36 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
     return FUZZY_OUTPUT_SETS.map((name) => ({
       name,
       mu: evalOutputSet(name, inspectedZ),
-      color: SET_COLORS[name],
+      color: setColors[name],
     })).filter((m) => m.mu > 0.02);
-  }, [inspectedZ]);
+  }, [inspectedZ, setColors]);
 
   const cx = toX(fuzzy.centroidX);
   const cy = toY(fuzzy.centroidY);
 
+  const barGradient = isDark
+    ? 'linear-gradient(90deg, #35332E 0%, #6E5438 28%, #7C4739 54%, #2E645C 76%, #355484 100%)'
+    : 'linear-gradient(90deg, #E4E8EF 0%, #F5D7B8 28%, #EBB7AD 54%, #A9DCD1 76%, #A3C2F0 100%)';
+  const needleColor = isDark ? '#F1EFE9' : '#334155';
+  const gridStroke = isDark ? '#363430' : '#EDF2F7';
+  const axisFill = isDark ? '#9F9A90' : '#94A3B8';
+  const strokeBlue = isDark ? '#74AEF7' : '#5D84C4';
+  const coralColor = isDark ? '#D97757' : '#C98478';
+  const dropStroke = isDark ? '#D4CFC5' : '#475569';
+  const dotOutline = isDark ? '#242320' : '#FFFFFF';
+
   return (
     <div className="space-y-3" data-fuzzy-centroid-chart="true">
-      {/* 1. Continuous Soft Pastel Fuzzy Relevance Gradient Bar with Centroid Marker */}
+      {/* 1. Continuous Fuzzy Relevance Gradient Bar with Centroid Marker */}
       <div className="space-y-1">
         <div className="relative pt-2 pb-1">
           <div
             className="h-3 w-full rounded-sm border"
             style={{
               borderColor: 'var(--rule)',
-              background:
-                'linear-gradient(90deg, #E4E8EF 0%, #F5D7B8 28%, #EBB7AD 54%, #A9DCD1 76%, #A3C2F0 100%)',
+              background: barGradient,
             }}
-            aria-label={`Soft pastel fuzzy alignment gradient bar at ${fuzzy.centroidX.toFixed(1)}%`}
+            aria-label={`Fuzzy alignment gradient bar at ${fuzzy.centroidX.toFixed(1)}%`}
           />
           <div
             className="absolute top-0 bottom-0 flex flex-col items-center pointer-events-none transition-all duration-300"
@@ -139,9 +163,9 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
           >
             <span
               className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent"
-              style={{ borderTopColor: '#334155' }}
+              style={{ borderTopColor: needleColor }}
             />
-            <span className="w-[2px] flex-1" style={{ backgroundColor: '#334155' }} />
+            <span className="w-[2px] flex-1" style={{ backgroundColor: needleColor }} />
           </div>
         </div>
         <div className="flex items-center justify-between text-[9.5px] font-mono-data" style={{ color: 'var(--ink-muted)' }}>
@@ -153,7 +177,7 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
         </div>
       </div>
 
-      {/* 2. Interactive Soft Pastel SVG Mamdani Membership & Centroid Defuzzification Chart */}
+      {/* 2. Interactive SVG Mamdani Membership & Centroid Defuzzification Chart */}
       <div
         className="border p-2 space-y-1.5"
         style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}
@@ -186,18 +210,18 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
           viewBox={`0 0 ${W} ${H}`}
           className="block w-full h-auto cursor-crosshair select-none touch-none"
           role="img"
-          aria-label={`Interactive soft pastel Mamdani fuzzy membership chart with Center of Gravity centroid at ${fuzzy.centroidX.toFixed(1)} percent.`}
+          aria-label={`Interactive Mamdani fuzzy membership chart with Center of Gravity centroid at ${fuzzy.centroidX.toFixed(1)} percent.`}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerMove}
           onPointerLeave={() => setHoverZ(null)}
         >
           <defs>
             <linearGradient id="fuzzyPastelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.45" />
-              <stop offset="30%" stopColor="#F5D7B8" stopOpacity="0.52" />
-              <stop offset="55%" stopColor="#EBB7AD" stopOpacity="0.52" />
-              <stop offset="78%" stopColor="#A9DCD1" stopOpacity="0.56" />
-              <stop offset="100%" stopColor="#A3C2F0" stopOpacity="0.60" />
+              <stop offset="0%" stopColor={isDark ? '#4A4741' : '#CBD5E1'} stopOpacity={isDark ? '0.42' : '0.45'} />
+              <stop offset="30%" stopColor={isDark ? '#9A7248' : '#F5D7B8'} stopOpacity={isDark ? '0.46' : '0.52'} />
+              <stop offset="55%" stopColor={isDark ? '#B2604A' : '#EBB7AD'} stopOpacity={isDark ? '0.48' : '0.52'} />
+              <stop offset="78%" stopColor={isDark ? '#3F8E83' : '#A9DCD1'} stopOpacity={isDark ? '0.50' : '0.56'} />
+              <stop offset="100%" stopColor={isDark ? '#5482BF' : '#A3C2F0'} stopOpacity={isDark ? '0.54' : '0.60'} />
             </linearGradient>
           </defs>
 
@@ -208,7 +232,7 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
                 y1={toY(g)}
                 x2={W - padR}
                 y2={toY(g)}
-                stroke="#EDF2F7"
+                stroke={gridStroke}
                 strokeWidth="1"
               />
               <text
@@ -216,7 +240,7 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
                 y={toY(g) + 3}
                 textAnchor="end"
                 fontSize="8.5"
-                fill="#94A3B8"
+                fill={axisFill}
                 fontFamily="monospace"
               >
                 {g.toFixed(1)}
@@ -230,7 +254,7 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
                 d={rp.d}
                 fill="none"
                 stroke={rp.color}
-                strokeOpacity="0.52"
+                strokeOpacity={isDark ? '0.62' : '0.52'}
                 strokeWidth="1.2"
                 strokeDasharray="3 2.5"
               />
@@ -248,28 +272,28 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
           ))}
 
           <path d={aggAreaPath} fill="url(#fuzzyPastelGrad)" />
-          <path d={aggStrokePath} fill="none" stroke="#5D84C4" strokeWidth="1.5" />
+          <path d={aggStrokePath} fill="none" stroke={strokeBlue} strokeWidth="1.5" />
 
           {ruleHighlightPath && (
             <path
               d={ruleHighlightPath}
-              fill="rgba(235, 183, 173, 0.45)"
-              stroke="#C98478"
+              fill={isDark ? 'rgba(217, 119, 87, 0.34)' : 'rgba(235, 183, 173, 0.45)'}
+              stroke={coralColor}
               strokeWidth="1.4"
             />
           )}
 
-          {/* Soft Slate Centroid Drop-Line & Dusty Coral Marker */}
+          {/* Centroid Drop-Line & Coral Marker */}
           <line
             x1={cx}
             y1={padT}
             x2={cx}
             y2={toY(0)}
-            stroke="#475569"
+            stroke={dropStroke}
             strokeWidth="1.3"
             strokeDasharray="3 2"
           />
-          <circle cx={cx} cy={cy} r="4.2" fill="#C98478" stroke="#FFFFFF" strokeWidth="1.5" />
+          <circle cx={cx} cy={cy} r="4.2" fill={coralColor} stroke={dotOutline} strokeWidth="1.5" />
 
           {hoverZ !== null && (
             <g pointerEvents="none">
@@ -278,7 +302,7 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
                 y1={padT}
                 x2={toX(hoverZ)}
                 y2={toY(0)}
-                stroke="#5D84C4"
+                stroke={strokeBlue}
                 strokeWidth="1"
                 strokeOpacity="0.75"
               />
@@ -286,8 +310,8 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
                 cx={toX(hoverZ)}
                 cy={toY(inspectedMu)}
                 r="3.2"
-                fill="#5D84C4"
-                stroke="#FFFFFF"
+                fill={strokeBlue}
+                stroke={dotOutline}
                 strokeWidth="1.2"
               />
             </g>
@@ -300,7 +324,7 @@ export default function FuzzyCentroidChart({ fuzzy, highlightedRule = null, comp
               y={H - 7}
               textAnchor="middle"
               fontSize="8.5"
-              fill="#94A3B8"
+              fill={axisFill}
               fontFamily="monospace"
             >
               {tick}%

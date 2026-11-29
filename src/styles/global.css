@@ -14,6 +14,9 @@
   --bg-card: rgba(255, 255, 255, 0.94);
   --bg-subtle: #F2F4F7;
   --bg-code: #F3F4F6;
+  --bg-headband: rgba(249, 249, 248, 0.94);
+  --bg-friction: rgba(255, 255, 255, 0.96);
+  --bg-overlay: rgba(255, 255, 255, 0.94);
 
   --ink-primary: #17191C;
   --ink-secondary: #323740;
@@ -24,9 +27,12 @@
   --accent-blue-hover: #083B7D;
   --accent-blue-line: rgba(11, 78, 162, 0.30);
   --accent-terracotta: #B65437;
+  --accent-teal: #0F766E;
 
   --rule: #DFE3EA;
   --rule-strong: #C5CCD6;
+  --shadow-elevated: rgba(15, 23, 42, 0.10);
+  --selection-bg: rgba(11, 78, 162, 0.16);
 
   /* Functional Knowledge Graph Entity Colors */
   --kg-paper: #0B4EA2;
@@ -50,8 +56,50 @@
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Claude Dark Model Warm Charcoal / Espresso Palette */
+  --bg-page: #1C1B19;
+  --bg-panel: #242320;
+  --bg-card: rgba(38, 37, 34, 0.94);
+  --bg-subtle: #2D2B27;
+  --bg-code: #181715;
+  --bg-headband: rgba(28, 27, 25, 0.92);
+  --bg-friction: rgba(36, 35, 32, 0.96);
+  --bg-overlay: rgba(36, 35, 32, 0.92);
+
+  --ink-primary: #F1EFE9;
+  --ink-secondary: #D4CFC5;
+  --ink-muted: #9F9A90;
+
+  /* Claude Dark Model Accents: Luminous Slate Blue + Warm Coral-Terracotta + Soft Sage-Teal */
+  --accent-blue: #74AEF7;
+  --accent-blue-hover: #9CC7FF;
+  --accent-blue-line: rgba(116, 174, 247, 0.38);
+  --accent-terracotta: #D97757;
+  --accent-teal: #4EC4B4;
+
+  --rule: #363430;
+  --rule-strong: #4A4741;
+  --shadow-elevated: rgba(0, 0, 0, 0.45);
+  --selection-bg: rgba(217, 119, 87, 0.24);
+
+  /* Functional Knowledge Graph Entity Colors (Dark Contrast Tuned) */
+  --kg-paper: #74AEF7;
+  --kg-world: #60A5FA;
+  --kg-concept: #4EC4B4;
+  --kg-method: #A5B4FC;
+  --kg-gate: #C084FC;
+  --kg-limitation: #F87171;
+  --kg-open: #FBBF24;
+  --kg-finding: #38BDF8;
+  --kg-dataset: #34D399;
+  --kg-system: #CBD5E1;
+}
+
 ::selection {
-  background-color: rgba(11, 78, 162, 0.16);
+  background-color: var(--selection-bg);
   color: var(--ink-primary);
 }
 
@@ -166,13 +214,17 @@ body {
   right: 0;
   height: 58px;
   z-index: 40;
-  background-color: rgba(249, 249, 248, 0.94);
+  background-color: var(--bg-headband);
   border-bottom: 1px solid var(--rule);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
-  transition: transform 280ms var(--ease-out-expo), opacity 240ms ease;
+  transition: transform 280ms var(--ease-out-expo), opacity 240ms ease, background-color 200ms ease;
+}
+
+.name-headband .page-shell {
+  padding-right: clamp(3.4rem, 5vw, 3.85rem);
 }
 
 .name-headband-hidden {
@@ -209,7 +261,7 @@ body {
   left: 0;
   right: 0;
   z-index: 39;
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: var(--bg-friction);
   border-bottom: 1px solid var(--rule-strong);
   transition: transform 160ms var(--ease-out-expo), opacity 160ms ease;
 }
@@ -426,7 +478,7 @@ h3,
 .vertical-rail:hover,
 .vertical-rail:focus-within {
   width: 166px;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+  box-shadow: 0 8px 28px var(--shadow-elevated);
 }
 
 .rail-tab {
@@ -496,7 +548,45 @@ h3,
   background-color: var(--bg-panel);
   border: 1px solid var(--rule-strong);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+  box-shadow: 0 8px 24px var(--shadow-elevated);
+}
+
+/* Top-Right Theme Toggle Button (only theme control on screen) */
+.theme-toggle-btn {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--rule-strong);
+  background-color: var(--bg-panel);
+  color: var(--ink-primary);
+  box-shadow: 0 4px 14px var(--shadow-elevated);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms ease;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--accent-terracotta);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+html[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+html:not([data-theme="dark"]) .theme-icon-sun {
+  display: none;
 }
 
 .mobile-rail-tab {
@@ -632,6 +722,7 @@ select:focus-visible,
   .no-print,
   .vertical-rail,
   .mobile-dock,
+  .theme-toggle-btn,
   .name-headband,
   .top-friction-banner,
   .skip-link,

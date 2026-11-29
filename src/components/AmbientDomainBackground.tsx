@@ -79,12 +79,13 @@ export default function AmbientDomainBackground({ routeKey }: Props) {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const scrollNorm = Math.min(1, Math.max(0, scrollY / maxScroll));
 
+      const isDark = document.documentElement.dataset.theme === 'dark';
       ctx.clearRect(0, 0, width, height);
 
       if (routeKey === 'research') {
         const step = 64;
         const offsetY = -(scrollY * 0.18) % step;
-        ctx.strokeStyle = 'rgba(11, 78, 162, 0.075)';
+        ctx.strokeStyle = isDark ? 'rgba(116, 174, 247, 0.065)' : 'rgba(11, 78, 162, 0.075)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = 0; x < width; x += step) {
@@ -99,7 +100,7 @@ export default function AmbientDomainBackground({ routeKey }: Props) {
       } else if (routeKey === 'teaching') {
         const lineStep = 52;
         const offsetY = -(scrollY * 0.14) % lineStep;
-        ctx.strokeStyle = 'rgba(15, 118, 110, 0.065)';
+        ctx.strokeStyle = isDark ? 'rgba(78, 196, 180, 0.06)' : 'rgba(15, 118, 110, 0.065)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let y = offsetY; y < height; y += lineStep) {
@@ -133,14 +134,20 @@ export default function AmbientDomainBackground({ routeKey }: Props) {
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist > linkDist) continue;
-          const alpha = (1 - dist / linkDist) * (0.22 + boost);
+          const alpha = (1 - dist / linkDist) * ((isDark ? 0.26 : 0.22) + boost);
 
           ctx.strokeStyle =
             a.kind === 'accent' || b.kind === 'accent'
-              ? `rgba(182, 84, 55, ${alpha.toFixed(3)})`
+              ? isDark
+                ? `rgba(217, 119, 87, ${alpha.toFixed(3)})`
+                : `rgba(182, 84, 55, ${alpha.toFixed(3)})`
               : a.kind === 'teal'
-                ? `rgba(15, 118, 110, ${alpha.toFixed(3)})`
-                : `rgba(11, 78, 162, ${alpha.toFixed(3)})`;
+                ? isDark
+                  ? `rgba(78, 196, 180, ${alpha.toFixed(3)})`
+                  : `rgba(15, 118, 110, ${alpha.toFixed(3)})`
+                : isDark
+                  ? `rgba(116, 174, 247, ${alpha.toFixed(3)})`
+                  : `rgba(11, 78, 162, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 0.95;
           ctx.beginPath();
           if (routeKey === 'publications') {
@@ -160,18 +167,26 @@ export default function AmbientDomainBackground({ routeKey }: Props) {
         const p = pts[i];
         ctx.fillStyle =
           p.kind === 'accent'
-            ? 'rgba(182, 84, 55, 0.42)'
+            ? isDark
+              ? 'rgba(217, 119, 87, 0.48)'
+              : 'rgba(182, 84, 55, 0.42)'
             : p.kind === 'teal'
-              ? 'rgba(15, 118, 110, 0.40)'
-              : 'rgba(11, 78, 162, 0.36)';
+              ? isDark
+                ? 'rgba(78, 196, 180, 0.44)'
+                : 'rgba(15, 118, 110, 0.40)'
+              : isDark
+                ? 'rgba(116, 174, 247, 0.40)'
+                : 'rgba(11, 78, 162, 0.36)';
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
 
         if (routeKey === 'updates' && i % 6 === 0) {
           const pulseR = 6 + ((t * 14 + i * 7 + scrollNorm * 40) % 28);
-          const pulseAlpha = Math.max(0, (1 - pulseR / 34) * 0.22);
-          ctx.strokeStyle = `rgba(11, 78, 162, ${pulseAlpha.toFixed(3)})`;
+          const pulseAlpha = Math.max(0, (1 - pulseR / 34) * (isDark ? 0.26 : 0.22));
+          ctx.strokeStyle = isDark
+            ? `rgba(116, 174, 247, ${pulseAlpha.toFixed(3)})`
+            : `rgba(11, 78, 162, ${pulseAlpha.toFixed(3)})`;
           ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
@@ -193,12 +208,18 @@ export default function AmbientDomainBackground({ routeKey }: Props) {
       }
     };
 
+    const themeObs = new MutationObserver(() => {
+      if (reducedMotion || document.hidden) drawFrame(performance.now());
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      themeObs.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);

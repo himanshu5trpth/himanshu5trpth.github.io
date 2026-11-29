@@ -65,7 +65,7 @@ export default function TalkVideoFacade({
           className="w-full h-full flex flex-col justify-between p-4 sm:p-5"
           style={{
             background:
-              'linear-gradient(135deg, rgba(29, 78, 216, 0.08) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(168, 72, 47, 0.08) 100%)',
+              'linear-gradient(135deg, var(--bg-subtle) 0%, var(--bg-panel) 55%, var(--bg-subtle) 100%)',
           }}
         >
           <span className="font-mono-data text-[11px] uppercase tracking-wider" style={{ color: 'var(--accent-terracotta)' }}>
@@ -98,7 +98,7 @@ export default function TalkVideoFacade({
         <span
           className="flex h-12 w-12 items-center justify-center rounded-full border shadow-sm transition-transform duration-200 group-hover:scale-105"
           style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            backgroundColor: 'var(--bg-overlay)',
             borderColor: 'var(--rule-strong)',
             color: 'var(--accent-terracotta)',
           }}
