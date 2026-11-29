@@ -484,7 +484,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
                 <span className="block text-[11px] uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
                   h-index
                 </span>
-                <span className="block mt-0.5 font-mono-data text-2xl font-semibold" style={{ color: 'var(--accent-blue)' }}>
+                <span className="block mt-0.5 font-mono-data text-2xl font-semibold" style={{ color: 'var(--accent-green)' }}>
                   {metrics.hIndex}
                 </span>
               </div>
@@ -492,7 +492,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
                 <span className="block text-[11px] uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
                   Papers
                 </span>
-                <span className="block mt-0.5 font-mono-data text-2xl font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                <span className="block mt-0.5 font-mono-data text-2xl font-semibold" style={{ color: 'var(--accent-terracotta)' }}>
                   {papers.length}
                 </span>
               </div>

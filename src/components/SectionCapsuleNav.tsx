@@ -7,6 +7,7 @@ interface CapsuleItem {
   label: string;
   fullTitle: string;
   icon:
+    | 'about'
     | 'graph'
     | 'patentsEdu'
     | 'papers'
@@ -24,8 +25,9 @@ interface CapsuleItem {
 
 const CAPSULE_SECTIONS: Record<Exclude<CapsuleRouteKey, 'updates' | 'other'>, CapsuleItem[]> = {
   home: [
+    { id: 'home-about', label: 'About Me', fullTitle: 'About Me', icon: 'about' },
     { id: 'home-kg', label: 'Knowledge Graph', fullTitle: 'Research Knowledge Graph', icon: 'graph' },
-    { id: 'patents-education', label: 'Patents & Edu', fullTitle: 'Patents & Education', icon: 'patentsEdu' },
+    { id: 'patents-education', label: 'Edu & Patents', fullTitle: 'Education & Patents', icon: 'patentsEdu' },
     { id: 'home-pubs', label: 'Publications', fullTitle: 'Selected Publications', icon: 'papers' },
     { id: 'home-updates', label: 'Updates', fullTitle: 'Updates', icon: 'updates' },
   ],
@@ -60,6 +62,13 @@ function CapsuleIcon({ icon }: { icon: CapsuleItem['icon'] }) {
   };
 
   switch (icon) {
+    case 'about':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20a8 8 0 0 1 16 0" />
+        </svg>
+      );
     case 'graph':
       return (
         <svg {...common}>

@@ -34,10 +34,11 @@ function getHost(url: string): string {
   jsonLd={buildProfilePageJsonLd()}
 >
   <div class="space-y-14 sm:space-y-16">
-    <!-- Card 1: Academic Profile Header -->
+    <!-- Card 1: Academic Profile Header (About Me) -->
     <section
+      id="home-about"
       aria-labelledby="profile-name"
-      class="floating-card grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start"
+      class="floating-card grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start scroll-mt-28"
     >
       <div class="order-2 md:order-1 md:col-span-8 space-y-4">
         <div class="space-y-1.5">
@@ -114,42 +115,13 @@ function getHost(url: string): string {
       />
     </section>
 
-    <!-- Card 3: Patents & Education (Patents left, Education right) -->
+    <!-- Card 3: Education & Patents (Education left, Patents right) -->
     <section id="patents-education" aria-labelledby="patents-edu-heading" class="floating-card space-y-6 scroll-mt-28">
       <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
         <div class="md:col-span-6 space-y-3">
-          <div class="flex items-baseline justify-between gap-2">
-            <div class="flex items-baseline gap-2.5">
-              <span class="micro-index">02</span>
-              <h2 id="patents-edu-heading" class="m-0">Patents</h2>
-            </div>
-            <a href="/publications/?tab=patents" class="text-link text-xs font-ui">View tab</a>
-          </div>
-          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-            {
-              patents.map((pat) => (
-                <li class="py-3 first:pt-0 space-y-1" style="border-color: var(--rule);">
-                  <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-                    {pat.title}
-                  </p>
-                  <p class="m-0 text-xs font-mono-data flex flex-wrap items-center gap-2" style="color: var(--ink-muted);">
-                    <span>No. {pat.number}</span>
-                    {pat.status.toLowerCase().includes('grant') ? (
-                      <span class="accent-green-pill">{pat.status}</span>
-                    ) : (
-                      <span>· {pat.status}</span>
-                    )}
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="md:col-span-6 space-y-3">
           <div class="flex items-baseline gap-2.5">
-            <span class="micro-index">03</span>
-            <h2 class="m-0">Education</h2>
+            <span class="micro-index micro-index-green">02</span>
+            <h2 id="patents-edu-heading" class="m-0">Education</h2>
           </div>
           <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
             {
@@ -170,6 +142,30 @@ function getHost(url: string): string {
             }
           </ul>
         </div>
+
+        <div class="md:col-span-6 space-y-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-2.5">
+              <span class="micro-index">03</span>
+              <h2 class="m-0">Patents</h2>
+            </div>
+            <a href="/publications/?tab=patents" class="text-link text-xs font-ui">View tab</a>
+          </div>
+          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+            {
+              patents.map((pat) => (
+                <li class="py-3 first:pt-0 space-y-0.5" style="border-color: var(--rule);">
+                  <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+                    {pat.title}
+                  </p>
+                  <p class="m-0 text-xs font-mono-data" style="color: var(--ink-muted);">
+                    No. {pat.number} · {pat.status}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -177,7 +173,7 @@ function getHost(url: string): string {
     <section id="home-pubs" aria-labelledby="selected-pubs-heading" class="floating-card space-y-5 scroll-mt-28">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">04</span>
+          <span class="micro-index micro-index-green">04</span>
           <h2 id="selected-pubs-heading" class="m-0">Selected Publications</h2>
         </div>
         <a href="/publications/" class="text-link text-sm font-ui">All {totalWorks} publications</a>
@@ -198,13 +194,13 @@ function getHost(url: string): string {
           </div>
           <div class="px-4 py-3" style="border-color: var(--rule);">
             <p class="m-0 text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">h-index</p>
-            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--accent-blue);">
+            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--accent-green);">
               {metrics.hIndex}
             </p>
           </div>
           <div class="px-4 py-3" style="border-color: var(--rule);">
             <p class="m-0 text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">Papers</p>
-            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--ink-primary);">
+            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--accent-terracotta);">
               <a href="/publications/" class="no-underline hover:underline" style="color: inherit;">
                 {totalWorks}
               </a>
