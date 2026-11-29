@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import AmbientDomainBackground, { type RouteKey } from '@/components/AmbientDomainBackground';
 import PageFlowChoreography from '@/components/PageFlowChoreography';
 import SiteSearchBar from '@/components/SiteSearchBar';
+import SectionCapsuleNav, { type CapsuleRouteKey } from '@/components/SectionCapsuleNav';
 import { SITE } from '@/data/site';
 
 export interface HighwireMetaItem {
@@ -51,6 +52,16 @@ const routeKey: RouteKey = normalizedPath.startsWith('/research')
         : 'home';
 
 const isSubPage = routeKey !== 'home';
+const isPublicationsIndex = normalizedPath === '/publications/' || normalizedPath === '/publications';
+const capsuleRouteKey: CapsuleRouteKey =
+  routeKey === 'updates'
+    ? 'updates'
+    : routeKey === 'publications'
+      ? isPublicationsIndex
+        ? 'publications'
+        : 'other'
+      : routeKey;
+const hasSectionCapsule = capsuleRouteKey !== 'updates' && capsuleRouteKey !== 'other';
 ---
 
 <!doctype html>
@@ -168,10 +179,12 @@ const isSubPage = routeKey !== 'home';
     <!-- Left-Edge Hover-Expanding Vertical Tabs (Desktop) & Bottom Dock (Mobile) -->
     <Header currentPath={normalizedPath} />
 
+    {hasSectionCapsule && <SectionCapsuleNav client:load routeKey={capsuleRouteKey} />}
+
     <!-- Transparent main container holding separated floating cards over the background -->
     <main
       id="main-content"
-      class={`relative z-10 flex-1 main-with-rail ${isSubPage ? 'subpage-offset' : 'pt-14 sm:pt-10'}`}
+      class={`relative z-10 flex-1 main-with-rail ${isSubPage ? 'subpage-offset' : 'pt-14 sm:pt-10'} ${hasSectionCapsule ? 'main-with-capsule' : ''}`}
     >
       <div class="page-shell space-y-10 sm:space-y-12 pb-12">
         <slot />

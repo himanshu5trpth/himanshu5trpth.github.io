@@ -79,7 +79,7 @@ function getHost(url: string): string {
             height="1000"
             fetchpriority="high"
             decoding="async"
-            class="block w-full aspect-[4/5] border object-cover object-top"
+            class="block w-full aspect-[4/5] rounded-xl border object-cover object-top"
             style="border-color: var(--rule); background-color: var(--bg-subtle);"
           />
         </picture>
@@ -90,7 +90,7 @@ function getHost(url: string): string {
     </section>
 
     <!-- Card 2: Full-Width Dense 3D Research Knowledge Graph (separated by open space so background nodes show clearly) -->
-    <section aria-labelledby="kg-heading" class="floating-card space-y-4">
+    <section id="home-kg" aria-labelledby="kg-heading" class="floating-card space-y-4 scroll-mt-28">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="flex items-baseline gap-2.5">
           <span class="micro-index">01</span>
@@ -114,11 +114,70 @@ function getHost(url: string): string {
       />
     </section>
 
-    <!-- Card 3: Selected Publications + Centered Paper Citation Box -->
-    <section aria-labelledby="selected-pubs-heading" class="floating-card space-y-5">
+    <!-- Card 3: Patents & Education (Patents left, Education right) -->
+    <section id="patents-education" aria-labelledby="patents-edu-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
+        <div class="md:col-span-6 space-y-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-2.5">
+              <span class="micro-index">02</span>
+              <h2 id="patents-edu-heading" class="m-0">Patents</h2>
+            </div>
+            <a href="/publications/?tab=patents" class="text-link text-xs font-ui">View tab</a>
+          </div>
+          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+            {
+              patents.map((pat) => (
+                <li class="py-3 first:pt-0 space-y-1" style="border-color: var(--rule);">
+                  <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+                    {pat.title}
+                  </p>
+                  <p class="m-0 text-xs font-mono-data flex flex-wrap items-center gap-2" style="color: var(--ink-muted);">
+                    <span>No. {pat.number}</span>
+                    {pat.status.toLowerCase().includes('grant') ? (
+                      <span class="accent-green-pill">{pat.status}</span>
+                    ) : (
+                      <span>· {pat.status}</span>
+                    )}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="md:col-span-6 space-y-3">
+          <div class="flex items-baseline gap-2.5">
+            <span class="micro-index">03</span>
+            <h2 class="m-0">Education</h2>
+          </div>
+          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+            {
+              EDUCATION.map((ed) => (
+                <li class="py-3 first:pt-0 space-y-0.5" style="border-color: var(--rule);">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+                      {ed.degree}
+                    </p>
+                    <span class="text-xs font-mono-data accent-green-text font-medium">
+                      {ed.period}
+                    </span>
+                  </div>
+                  <p class="m-0 text-sm" style="color: var(--ink-secondary);">{ed.institution}</p>
+                  <p class="m-0 text-[0.9rem] prose-justified" style="color: var(--ink-muted);">{ed.detail}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card 4: Selected Publications + Centered Paper Citation Box -->
+    <section id="home-pubs" aria-labelledby="selected-pubs-heading" class="floating-card space-y-5 scroll-mt-28">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">02</span>
+          <span class="micro-index">04</span>
           <h2 id="selected-pubs-heading" class="m-0">Selected Publications</h2>
         </div>
         <a href="/publications/" class="text-link text-sm font-ui">All {totalWorks} publications</a>
@@ -159,11 +218,11 @@ function getHost(url: string): string {
       </div>
     </section>
 
-    <!-- Card 4: Recent Updates -->
-    <section aria-labelledby="updates-heading" class="floating-card space-y-4">
+    <!-- Card 5: Recent Updates -->
+    <section id="home-updates" aria-labelledby="updates-heading" class="floating-card space-y-4 scroll-mt-28">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">03</span>
+          <span class="micro-index">05</span>
           <h2 id="updates-heading" class="m-0">Updates</h2>
         </div>
         <a href="/news/" class="text-link text-sm font-ui">All updates</a>
@@ -241,58 +300,5 @@ function getHost(url: string): string {
       </ol>
     </section>
 
-    <!-- Card 5: Patents & Education -->
-    <section aria-labelledby="patents-edu-heading" class="floating-card space-y-6">
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
-        <div class="md:col-span-6 space-y-3">
-          <div class="flex items-baseline justify-between gap-2">
-            <div class="flex items-baseline gap-2.5">
-              <span class="micro-index">04</span>
-              <h2 id="patents-edu-heading" class="m-0">Patents</h2>
-            </div>
-            <a href="/publications/?tab=patents" class="text-link text-xs font-ui">View tab</a>
-          </div>
-          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-            {
-              patents.map((pat) => (
-                <li class="py-3 first:pt-0 space-y-0.5" style="border-color: var(--rule);">
-                  <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-                    {pat.title}
-                  </p>
-                  <p class="m-0 text-xs font-mono-data" style="color: var(--ink-muted);">
-                    No. {pat.number} · {pat.status}
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="md:col-span-6 space-y-3">
-          <div class="flex items-baseline gap-2.5">
-            <span class="micro-index">05</span>
-            <h2 class="m-0">Education</h2>
-          </div>
-          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-            {
-              EDUCATION.map((ed) => (
-                <li class="py-3 first:pt-0 space-y-0.5" style="border-color: var(--rule);">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-                      {ed.degree}
-                    </p>
-                    <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
-                      {ed.period}
-                    </span>
-                  </div>
-                  <p class="m-0 text-sm" style="color: var(--ink-secondary);">{ed.institution}</p>
-                  <p class="m-0 text-[0.9rem] prose-justified" style="color: var(--ink-muted);">{ed.detail}</p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </section>
   </div>
 </BaseLayout>

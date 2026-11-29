@@ -15,6 +15,7 @@ const teachingVideos = teachingRows.filter((r) => r.entry_type === 'video');
 const coursesAndWorkshops = teachingRows.filter(
   (r) => r.entry_type === 'course' || r.entry_type === 'workshop'
 );
+const volunteerWorks = teachingRows.filter((r) => r.entry_type === 'volunteer');
 const teachingAssessments = teachingRows.filter((r) => r.entry_type === 'assessment');
 
 function formatStartLabel(sec: number): string {
@@ -73,7 +74,7 @@ function formatStartLabel(sec: number): string {
 
     <!-- Card 2: Recorded Teaching & Technical Walkthroughs (Excel-driven: entry_type = 'video') -->
     {teachingVideos.length > 0 && (
-      <section aria-labelledby="teaching-demos-heading" class="floating-card space-y-6">
+      <section id="teaching-demos" aria-labelledby="teaching-demos-heading" class="floating-card space-y-6 scroll-mt-28">
         <div class="flex items-baseline gap-2.5">
           <span class="micro-index">01</span>
           <h2 id="teaching-demos-heading" class="m-0">Teaching Demonstrations &amp; Recorded Walkthroughs</h2>
@@ -150,7 +151,7 @@ function formatStartLabel(sec: number): string {
 
     <!-- Card 3: Courses Taught & Hands-On Workshops (Excel-driven: entry_type = 'course' | 'workshop') -->
     {coursesAndWorkshops.length > 0 && (
-      <section aria-labelledby="experience-heading" class="floating-card space-y-5">
+      <section id="teaching-experience" aria-labelledby="experience-heading" class="floating-card space-y-5 scroll-mt-28">
         <div class="flex items-baseline gap-2.5">
           <span class="micro-index">02</span>
           <h2 id="experience-heading" class="m-0">Teaching Experience &amp; Hands-On Workshops</h2>
@@ -197,7 +198,7 @@ function formatStartLabel(sec: number): string {
     )}
 
     <!-- Card 4: How Research Strengthens Teaching, Student Advising & Admissions -->
-    <section aria-labelledby="research-to-teaching-heading" class="floating-card space-y-5">
+    <section id="research-to-teaching" aria-labelledby="research-to-teaching-heading" class="floating-card space-y-5 scroll-mt-28">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="flex items-baseline gap-2.5">
           <span class="micro-index">03</span>
@@ -237,11 +238,55 @@ function formatStartLabel(sec: number): string {
       )}
     </section>
 
-    <!-- Card 5: Teaching Assessments & Evaluations (Auto-renders whenever rows with entry_type = 'assessment' are added in Excel) -->
+    <!-- Card 5: Community Teaching & Volunteering (Yogdaan Foundation NGO) -->
+    {volunteerWorks.length > 0 && (
+      <section id="community-volunteering" aria-labelledby="volunteering-heading" class="floating-card space-y-5 scroll-mt-28">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div class="flex items-baseline gap-2.5">
+            <span class="micro-index">04</span>
+            <h2 id="volunteering-heading" class="m-0">Community Teaching &amp; Volunteering</h2>
+          </div>
+          <span class="accent-green-pill">Volunteering</span>
+        </div>
+
+        <div class="divide-y" style="border-color: var(--rule);">
+          {volunteerWorks.map((item) => (
+            <article class="py-5 first:pt-0 last:pb-0 space-y-2" style="border-color: var(--rule);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="m-0 font-subheading text-[1.08rem] font-semibold">
+                  {item.title}
+                </h3>
+                <span class="text-xs font-mono-data accent-green-text font-medium">
+                  {item.date}
+                </span>
+              </div>
+              <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                {item.role_or_instrument}, <em class="italic">{item.venue}</em>
+                {item.location && <> ({item.location})</>}
+              </p>
+              {item.topics_taught && (
+                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  <strong class="font-semibold" style="color: var(--ink-primary);">Subjects &amp; focus.</strong>{' '}
+                  {item.topics_taught}
+                </p>
+              )}
+              {item.how_taught && (
+                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  <strong class="font-semibold" style="color: var(--ink-primary);">Volunteering experience.</strong>{' '}
+                  {item.how_taught}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Card 6: Teaching Assessments & Evaluations (Auto-renders whenever rows with entry_type = 'assessment' are added in Excel) -->
     {teachingAssessments.length > 0 && (
-      <section aria-labelledby="teaching-assessments-heading" class="floating-card space-y-4">
+      <section id="teaching-assessments" aria-labelledby="teaching-assessments-heading" class="floating-card space-y-4 scroll-mt-28">
         <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">04</span>
+          <span class="micro-index">05</span>
           <h2 id="teaching-assessments-heading" class="m-0">Teaching Assessments &amp; Evaluations</h2>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

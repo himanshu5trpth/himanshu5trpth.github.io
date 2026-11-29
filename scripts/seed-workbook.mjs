@@ -1576,6 +1576,27 @@ async function buildWorkbook(outPath) {
       visible: true,
       sort_order: 3,
     },
+    {
+      id: 'teach-volunteer-yogdaan-2019',
+      entry_type: 'volunteer',
+      title: 'High School STEM Volunteer Teacher (Physics, Chemistry & Mathematics)',
+      role_or_instrument: 'Volunteer Instructor',
+      venue: 'Yogdaan Foundation (Ramesh Nagar Branch)',
+      location: 'New Delhi, India',
+      date: 'May 20, 2019 to July 2, 2019',
+      topics_taught:
+        'High school (9th and 10th standard) Physics, Chemistry, and Mathematics fundamentals, focusing on core mechanics, chemical equations, algebraic problem solving, and exam readiness for underprivileged students.',
+      how_taught:
+        'Volunteered in-person at the community learning center to mentor underprivileged high school students in small groups, breaking down foundational science and math concepts through step-by-step board examples, daily practice exercises, and individualized doubt-clearing sessions.',
+      link_url: '',
+      link_label: '',
+      youtube_id: '',
+      start_seconds: 0,
+      duration_label: '',
+      score_or_profile: '',
+      visible: true,
+      sort_order: 4,
+    },
   ];
 
   configureSheet('Scholar', SCHOLAR_HEADERS, SCHOLAR_ROWS, 3);

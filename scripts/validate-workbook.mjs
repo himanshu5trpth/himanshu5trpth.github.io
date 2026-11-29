@@ -899,7 +899,7 @@ export async function validateAndNormalizeWorkbook({
   const teaching = [];
   const teachingSheet = workbook.getWorksheet('Teaching');
   if (teachingSheet) {
-    const allowedTeachingTypes = new Set(['video', 'course', 'workshop', 'assessment']);
+    const allowedTeachingTypes = new Set(['video', 'course', 'workshop', 'volunteer', 'assessment']);
     for (let r = 2; r <= teachingSheet.rowCount; r++) {
       const row = teachingSheet.getRow(r);
       const id = readCellText(row.getCell(1)).trim();

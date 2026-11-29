@@ -136,6 +136,25 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
     return () => window.removeEventListener('keydown', onKey);
   }, [activeTab]);
 
+  useEffect(() => {
+    const onJump = (e: Event) => {
+      const targetId = (e as CustomEvent<{ targetId?: string }>).detail?.targetId;
+      if (!targetId) return;
+      setActiveTab('publications');
+      if (targetId === 'earlier-works-heading') {
+        setShowFoundations(true);
+      }
+      window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    };
+    window.addEventListener('ht-pubs-jump', onJump);
+    return () => window.removeEventListener('ht-pubs-jump', onJump);
+  }, []);
+
   const hasActiveFilters = pillar !== 'All' || year !== 'All' || query.trim().length > 0;
 
   const filtered = useMemo(() => {
@@ -575,7 +594,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
 
           {primaryWorks.length > 0 && (
             <section aria-labelledby="recent-works-heading">
-              <h2 id="recent-works-heading" className="mb-2">
+              <h2 id="recent-works-heading" className="mb-2 scroll-mt-28">
                 2024–2026
               </h2>
               <div>{primaryWorks.map((paper) => renderEntry(paper))}</div>
@@ -585,7 +604,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
           {foundationWorks.length > 0 && (
             <section aria-labelledby="earlier-works-heading" className="pt-2 space-y-3">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 id="earlier-works-heading" className="m-0">
+                <h2 id="earlier-works-heading" className="m-0 scroll-mt-28">
                   Earlier Works (2021–2023)
                 </h2>
                 {!hasActiveFilters && (
