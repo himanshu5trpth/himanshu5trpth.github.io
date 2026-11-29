@@ -2128,7 +2128,10 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
 
   // Unobstructed 3D Canvas Stage (with Zoom / Fly-Inside Controls + Legend, ZERO blocking overlay!)
   const renderCanvasStage = (heightClass: string) => (
-    <div className={`relative w-full ${heightClass}`}>
+    <div
+      className={`relative w-full ${heightClass}`}
+      style={{ backgroundColor: isDark ? 'var(--bg-page)' : '#FFFFFF' }}
+    >
       <SphereErrorBoundary
         fallback={
           <div className="p-6 text-sm font-ui" style={{ color: 'var(--ink-muted)' }}>
@@ -2236,8 +2239,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
             }}
           >
             <div
-              className="w-full h-full max-w-[1520px] max-h-[100dvh] sm:max-h-[95dvh] sm:rounded-3xl border shadow-2xl flex flex-col overflow-hidden backdrop-blur-xl"
-              style={{ borderColor: 'var(--glass-border)', backgroundColor: 'var(--glass-bg-elevated)' }}
+              className="w-full h-full max-w-[1520px] max-h-[100dvh] sm:max-h-[95dvh] sm:rounded-3xl border shadow-2xl flex flex-col overflow-hidden"
+              style={{ borderColor: 'var(--glass-border)', backgroundColor: isDark ? 'var(--bg-panel)' : '#FFFFFF' }}
             >
               {/* Modal Top Bar: Title + Close always pinned on top row on mobile; tools wrap cleanly */}
               <div

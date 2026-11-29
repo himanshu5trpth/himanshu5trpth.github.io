@@ -944,6 +944,10 @@ select:focus-visible,
   }
 }
 
+html[data-friction-visible="true"] .section-capsule-wrap {
+  top: 102px !important;
+}
+
 .section-capsule {
   pointer-events: auto;
   display: flex;

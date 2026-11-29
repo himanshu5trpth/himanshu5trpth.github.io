@@ -95,6 +95,13 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
   const navigatingRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    document.documentElement.dataset.frictionVisible = upFriction > 0.02 ? 'true' : 'false';
+    return () => {
+      delete document.documentElement.dataset.frictionVisible;
+    };
+  }, [upFriction]);
+
   const navigateSmoothly = (target: RouteMeta, direction: 'down' | 'up') => {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
