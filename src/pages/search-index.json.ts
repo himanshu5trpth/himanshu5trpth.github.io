@@ -34,11 +34,79 @@ export const GET: APIRoute = () => {
       category: 'Page',
       title: `${edu.degree} — ${edu.institution}`,
       subtitle: `Education (${edu.period})`,
-      url: '/',
+      url: '/#patents-education',
       text: `${edu.degree}. ${edu.institution}. ${edu.period}. ${edu.detail}`,
       keywords: `education degree university ${edu.institution} ${edu.degree}`,
     });
   }
+
+  // Section-title quick-jump entries across pages
+  const SECTION_TITLES: SiteSearchItem[] = [
+    {
+      id: 'section-about',
+      category: 'Page',
+      title: 'About Me',
+      subtitle: 'Home · Academic Profile & Bio',
+      url: '/#home-about',
+      text: `${SITE.name}. ${SITE.introParagraph}`,
+      keywords: 'about me bio profile photo introduction',
+    },
+    {
+      id: 'section-kg',
+      category: 'Research',
+      title: 'Research Knowledge Graph',
+      subtitle: 'Home · Interactive 3D Corpus & Idea Matcher',
+      url: '/#home-kg',
+      text: 'Research Knowledge Graph connecting publications, domain models, methods, datasets, empirical findings, and limitations.',
+      keywords: 'knowledge graph 3d sphere ontology idea matcher',
+    },
+    {
+      id: 'section-education',
+      category: 'Page',
+      title: 'Education',
+      subtitle: 'Home · Academic Degrees',
+      url: '/#patents-education',
+      text: EDUCATION.map((e) => `${e.degree} ${e.institution} ${e.period}`).join(' '),
+      keywords: 'education phd ms btech university alabama mississippi state',
+    },
+    {
+      id: 'section-patents',
+      category: 'Patent',
+      title: 'Patents',
+      subtitle: 'Home & Publications · Granted & Filed Patents',
+      url: '/#patents-education',
+      text: 'Patents: Selfie mask smart ATM vending machine, Smart Nutrient Tracking Casserole, Aspect category sentiment analysis, Smart cuisine selection.',
+      keywords: 'patents granted intellectual property',
+    },
+    {
+      id: 'section-selected-pubs',
+      category: 'Page',
+      title: 'Selected Publications',
+      subtitle: 'Home · Citations, h-index & Spotlight Papers',
+      url: '/#home-pubs',
+      text: 'Selected Publications, Citations, h-index, and recent papers.',
+      keywords: 'selected publications citations h-index papers',
+    },
+    {
+      id: 'section-updates',
+      category: 'Update',
+      title: 'Updates & News',
+      subtitle: 'Updates · Recent Talks, Workshops & Posts',
+      url: '/news/',
+      text: 'Chronological updates of recent talks, workshop presentations, papers, and LinkedIn posts.',
+      keywords: 'updates news talks posts events',
+    },
+    {
+      id: 'section-volunteering',
+      category: 'Teaching',
+      title: 'Community Teaching & Volunteering (Yogdaan Foundation)',
+      subtitle: 'Teaching · High School Physics, Chemistry & Mathematics',
+      url: '/teaching/#community-volunteering',
+      text: 'Volunteering at Yogdaan Foundation Ramesh Nagar Branch New Delhi teaching high school Physics Chemistry and Mathematics to underprivileged children.',
+      keywords: 'volunteering ngo yogdaan foundation teaching high school physics chemistry mathematics',
+    },
+  ];
+  items.push(...SECTION_TITLES);
 
   // 2. Research Threads, Talk & Overview
   for (const thread of RESEARCH_THREADS) {

@@ -98,12 +98,12 @@ function extractDomain(url: string): string {
                       href={primaryLink || (item.relatedPaper ? `/publications/${item.relatedPaper.slug}/` : '#')}
                       target={primaryLink ? '_blank' : undefined}
                       rel={primaryLink ? 'noopener noreferrer' : undefined}
-                      class="block border no-underline transition-colors hover:border-[var(--ink-muted)]"
-                      style="border-color: var(--rule-strong); background-color: var(--bg-panel);"
+                      class="block rounded-2xl overflow-hidden border no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                      style="border-color: var(--glass-border); background-color: var(--glass-bg-elevated);"
                     >
                       <div class={imgSrc ? 'grid grid-cols-1 sm:grid-cols-12' : ''}>
                         {imgSrc && (
-                          <div class="sm:col-span-4 border-b sm:border-b-0 sm:border-r" style="border-color: var(--rule);">
+                          <div class="sm:col-span-4 border-b sm:border-b-0 sm:border-r overflow-hidden" style="border-color: var(--rule);">
                             <img
                               src={imgSrc}
                               alt={item.image_alt || item.title}
@@ -114,11 +114,14 @@ function extractDomain(url: string): string {
                             />
                           </div>
                         )}
-                        <div class={imgSrc ? 'sm:col-span-8 p-3.5 space-y-1' : 'p-3.5 space-y-1'}>
-                          <p class="m-0 text-[11px] font-mono-data" style="color: var(--ink-muted);">
-                            {isLinkedIn ? 'linkedin.com · Post preview' : domain || 'Update link'}
-                          </p>
-                          <p class="m-0 font-subheading text-[0.98rem] font-semibold leading-snug" style="color: var(--accent-blue);">
+                        <div class={imgSrc ? 'sm:col-span-8 p-4 space-y-1.5' : 'p-4 space-y-1.5'}>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-mono-data px-2 py-0.5 rounded-full" style="color: var(--ink-muted); background-color: var(--bg-subtle);">
+                              {isLinkedIn ? 'linkedin.com · Post preview' : domain || 'Update link'}
+                            </span>
+                            <span class="text-xs font-ui accent-green-text font-medium" aria-hidden="true">↗</span>
+                          </div>
+                          <p class="m-0 font-subheading text-[1rem] font-semibold leading-snug" style="color: var(--ink-primary);">
                             {item.link_label ? `${item.title} — ${item.link_label}` : item.title}
                           </p>
                           <p class="m-0 text-xs leading-relaxed line-clamp-2 prose-justified" style="color: var(--ink-secondary);">

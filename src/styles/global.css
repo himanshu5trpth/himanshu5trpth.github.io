@@ -732,6 +732,15 @@ html[data-theme="dark"] .site-search-hit {
   box-shadow: none !important;
 }
 
+/* Temporary glowing border highlight on matched card/section from Global Search */
+.site-search-card-glow {
+  border-color: var(--accent-green) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent-green) 42%, transparent),
+    0 0 26px -2px color-mix(in srgb, var(--accent-blue) 32%, transparent) !important;
+  transition: border-color 900ms ease, box-shadow 900ms ease !important;
+}
+
 /* Top-Right Theme Toggle Button (only theme control on screen) */
 .theme-toggle-btn {
   display: inline-flex;

@@ -242,7 +242,17 @@ const hasSectionCapsule = capsuleRouteKey !== 'updates' && capsuleRouteKey !== '
           else if (typeof mq.addListener === 'function') mq.addListener(onSystemChange);
         }
 
-        // Scroll-to-match & auto-fading highlight for ?hl=<term>
+        // Scroll-to-match & auto-fading highlight + card border glow for ?hl=<term>
+        const glowTargetContainer = (el) => {
+          if (!el) return;
+          const card = el.closest('.floating-card') || el.closest('section, article, li') || el;
+          if (!card) return;
+          card.classList.add('site-search-card-glow');
+          window.setTimeout(() => {
+            card.classList.remove('site-search-card-glow');
+          }, 2400);
+        };
+
         const highlightMatchInMain = (rawTerm) => {
           const clean = (rawTerm || '').trim();
           if (!clean) return false;
@@ -300,6 +310,7 @@ const hasSectionCapsule = capsuleRouteKey !== 'updates' && capsuleRouteKey !== '
 
                   window.requestAnimationFrame(() => {
                     mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    glowTargetContainer(mark);
                   });
 
                   window.setTimeout(() => {
@@ -316,6 +327,15 @@ const hasSectionCapsule = capsuleRouteKey !== 'updates' && capsuleRouteKey !== '
                   return true;
                 }
               }
+            }
+          }
+
+          if (window.location.hash && window.location.hash.length > 1) {
+            const hashEl = document.getElementById(window.location.hash.slice(1));
+            if (hashEl) {
+              hashEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              glowTargetContainer(hashEl);
+              return true;
             }
           }
           return false;

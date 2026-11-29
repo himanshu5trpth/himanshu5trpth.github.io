@@ -29,7 +29,7 @@ export default function TalkVideoFacade({
   if (playing) {
     return (
       <div
-        className="relative w-full aspect-video border overflow-hidden"
+        className="relative w-full aspect-video rounded-2xl border overflow-hidden shadow-sm"
         style={{ borderColor: 'var(--rule-strong)', backgroundColor: '#111827' }}
       >
         <iframe
@@ -48,7 +48,7 @@ export default function TalkVideoFacade({
       type="button"
       onClick={() => setPlaying(true)}
       aria-label={`Play ${title} starting at ${startLabel}`}
-      className="group relative block w-full aspect-video border overflow-hidden text-left cursor-pointer p-0"
+      className="group relative block w-full aspect-video rounded-2xl border overflow-hidden text-left cursor-pointer p-0 shadow-sm transition-shadow hover:shadow-md"
       style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-subtle)' }}
     >
       {!thumbFailed ? (

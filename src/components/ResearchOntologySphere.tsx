@@ -1241,7 +1241,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
         }}
         onChange={(e) => setSearchText(e.target.value)}
         placeholder="Search entity, method, dataset, finding, or limitation…"
-        className="w-full min-h-[34px] border px-2.5 py-1 text-xs"
+        className="w-full min-h-[34px] rounded-xl border px-3 py-1 text-xs"
         style={{
           borderColor: 'var(--rule-strong)',
           backgroundColor: 'var(--bg-panel)',
@@ -1250,8 +1250,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
       />
       {searchMatches.length > 0 && (
         <ul
-          className="absolute left-0 right-0 top-full mt-1 z-40 border list-none m-0 p-1 shadow-md max-h-56 overflow-y-auto"
-          style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+          className="absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border list-none m-0 p-1 shadow-lg max-h-56 overflow-y-auto backdrop-blur-md"
+          style={{ borderColor: 'var(--glass-border)', backgroundColor: 'var(--glass-bg-elevated)' }}
         >
           {searchMatches.map(({ idx, node }) => (
             <li key={`${inputId}-${node.id}`}>
@@ -1273,8 +1273,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
       {showQuickEntities && entitySuggestionsOpen && searchMatches.length === 0 && (
         <div
           data-quick-entities="true"
-          className="mt-1.5 lg:mt-0 lg:absolute lg:left-0 lg:right-0 lg:top-full lg:mt-1 z-40 border p-2 shadow-lg flex flex-wrap items-center gap-1.5 text-[11px]"
-          style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+          className="mt-1.5 lg:mt-0 lg:absolute lg:left-0 lg:right-0 lg:top-full lg:mt-1 z-40 rounded-xl border p-2.5 shadow-lg flex flex-wrap items-center gap-1.5 text-[11px] backdrop-blur-md"
+          style={{ borderColor: 'var(--glass-border)', backgroundColor: 'var(--glass-bg-elevated)' }}
         >
           <span className="w-full text-[10.5px] font-medium" style={{ color: 'var(--ink-muted)' }}>
             Quick entities:
@@ -1284,7 +1284,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
               key={term}
               type="button"
               onClick={() => jumpToEntityTerm(term)}
-              className="px-2 py-0.5 border rounded text-[11px] cursor-pointer transition-colors hover:bg-[var(--bg-subtle)] bg-transparent"
+              className="px-2.5 py-0.5 border rounded-full text-[11px] cursor-pointer transition-colors hover:bg-[var(--bg-subtle)] bg-transparent"
               style={{ borderColor: 'var(--rule)', color: 'var(--ink-secondary)' }}
             >
               {term}
@@ -1322,7 +1322,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           }}
           onChange={(e) => setIdeaInput(e.target.value)}
           placeholder="Type any idea, topic, or abstract to measure how much it matches my Research Work…"
-          className="flex-1 min-h-[34px] border px-2.5 py-1 text-xs sm:text-sm"
+          className="flex-1 min-h-[34px] rounded-xl border px-3 py-1 text-xs sm:text-sm"
           style={{
             borderColor: 'var(--rule-strong)',
             backgroundColor: 'var(--bg-panel)',
@@ -1453,7 +1453,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           {/* Provenance */}
-          <div className="border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
+          <div className="rounded-xl border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
             <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ink-muted)' }}>
               Provenance ({activeNode.sources.length})
             </span>
@@ -1469,7 +1469,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           </div>
 
           {/* Incoming Edges */}
-          <div className="border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
+          <div className="rounded-xl border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
             <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--accent-teal)' }}>
               Incoming Edges ({incomingList.length})
             </span>
@@ -1492,7 +1492,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           </div>
 
           {/* Outgoing Edges */}
-          <div className="border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
+          <div className="rounded-xl border p-2.5 space-y-1" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}>
             <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--accent-terracotta)' }}>
               Outgoing Edges ({outgoingList.length})
             </span>
@@ -1517,7 +1517,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
 
         {samplePath && (
           <div
-            className="text-[11px] border px-2.5 py-1.5 leading-snug"
+            className="text-[11px] rounded-xl border px-3 py-2 leading-snug"
             style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)', color: 'var(--ink-secondary)' }}
           >
             <strong className="text-[10px] uppercase tracking-wide mr-1.5" style={{ color: 'var(--accent-blue)' }}>
@@ -1543,7 +1543,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
     <section
       data-path-finder="true"
       aria-label="Node-to-node shortest path search"
-      className="border p-3.5 space-y-3 font-ui"
+      className="rounded-2xl border p-4 space-y-3 font-ui"
       style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-subtle)' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1871,7 +1871,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
       <div className="space-y-4 font-ui">
         <section
           aria-label="Mamdani fuzzy relevance inference"
-          className="border p-3.5 sm:p-4 space-y-3"
+          className="rounded-2xl border p-4 space-y-3"
           style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-subtle)' }}
         >
           <div className="flex items-start justify-between gap-3">
@@ -1909,7 +1909,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
 
           {/* Transparent Multi-System Match Coverage Breakdown */}
           <div
-            className="border px-2.5 py-2 text-[11px] font-mono-data flex flex-wrap items-center justify-between gap-2"
+            className="rounded-xl border px-3 py-2 text-[11px] font-mono-data flex flex-wrap items-center justify-between gap-2"
             style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)', color: 'var(--ink-secondary)' }}
           >
             <span>
@@ -1930,7 +1930,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
             ].map((m) => (
               <div
                 key={m.label}
-                className="border px-2 py-1.5"
+                className="rounded-xl border px-2.5 py-2"
                 style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-panel)' }}
               >
                 <span className="block text-[9.5px] uppercase" style={{ color: 'var(--ink-muted)' }}>
@@ -2146,8 +2146,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
 
       {/* Bottom-left Camera Zoom & Fly-Inside Controls */}
       <div
-        className="absolute bottom-3 left-3 z-10 flex items-center gap-1 p-1 border font-mono-data text-[11px]"
-        style={{ backgroundColor: 'var(--bg-overlay)', borderColor: 'var(--rule-strong)' }}
+        className="absolute bottom-3 left-3 z-10 flex items-center gap-1 px-1.5 py-1 rounded-full border font-mono-data text-[11px] backdrop-blur-md"
+        style={{ backgroundColor: 'var(--glass-bg-elevated)', borderColor: 'var(--glass-border)' }}
       >
         <button
           type="button"
@@ -2193,10 +2193,10 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
 
       {/* Bottom-right concise legend */}
       <div
-        className="pointer-events-none absolute bottom-3 right-3 hidden sm:flex flex-wrap items-center gap-3 px-2.5 py-1 border text-[10.5px] font-mono-data"
+        className="pointer-events-none absolute bottom-3 right-3 hidden sm:flex flex-wrap items-center gap-3 px-3 py-1 rounded-full border text-[10.5px] font-mono-data backdrop-blur-md"
         style={{
-          backgroundColor: 'var(--bg-overlay)',
-          borderColor: 'var(--rule)',
+          backgroundColor: 'var(--glass-bg-elevated)',
+          borderColor: 'var(--glass-border)',
           color: 'var(--ink-muted)',
         }}
       >
@@ -2226,8 +2226,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
     isExpanded && portalMounted
       ? createPortal(
           <div
-            className="fixed inset-0 z-[95] flex items-center justify-center p-0 sm:p-4 font-ui"
-            style={{ backgroundColor: isDark ? 'rgba(10, 9, 8, 0.74)' : 'rgba(15, 23, 42, 0.56)' }}
+            className="fixed inset-0 z-[95] flex items-center justify-center p-0 sm:p-4 font-ui backdrop-blur-md"
+            style={{ backgroundColor: isDark ? 'rgba(10, 9, 8, 0.66)' : 'rgba(15, 23, 42, 0.44)' }}
             role="dialog"
             aria-modal="true"
             aria-label="Expanded Directed Heterogeneous Knowledge Graph and Relevance Explorer"
@@ -2236,8 +2236,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
             }}
           >
             <div
-              className="w-full h-full max-w-[1520px] max-h-[100dvh] sm:max-h-[95dvh] border shadow-2xl flex flex-col overflow-hidden"
-              style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+              className="w-full h-full max-w-[1520px] max-h-[100dvh] sm:max-h-[95dvh] sm:rounded-3xl border shadow-2xl flex flex-col overflow-hidden backdrop-blur-xl"
+              style={{ borderColor: 'var(--glass-border)', backgroundColor: 'var(--glass-bg-elevated)' }}
             >
               {/* Modal Top Bar: Title + Close always pinned on top row on mobile; tools wrap cleanly */}
               <div
@@ -2407,7 +2407,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
                       renderPathFinderPanel()
                     ) : !analysis ? (
                       <div className="space-y-4">
-                        <div className="border p-4 space-y-2.5" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-subtle)' }}>
+                        <div className="rounded-2xl border p-4 space-y-2.5" style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-subtle)' }}>
                           <p className="m-0 font-subheading text-base font-semibold" style={{ color: 'var(--ink-primary)' }}>
                             How Your Idea Is Matched Against My Research Work
                           </p>
@@ -2448,8 +2448,8 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
     <>
       <div
         ref={shellRef}
-        className="kg-sphere-shell border"
-        style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-panel)' }}
+        className="kg-sphere-shell rounded-2xl overflow-hidden border shadow-sm"
+        style={{ borderColor: 'var(--glass-border)', backgroundColor: 'var(--bg-panel)' }}
       >
         {/* Top Controls Bar: Entity Search + Idea Matcher + Pulse A/B Toggle + Path Search + Reset + Expand */}
         <div
