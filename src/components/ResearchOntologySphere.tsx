@@ -2205,7 +2205,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
                     type="button"
                     onClick={() => setMobileControlsOpen((v) => !v)}
                     data-toggle-mobile-search="true"
-                    className={`quiet-control text-xs lg:hidden ${mobileControlsOpen ? 'quiet-control-active' : ''}`}
+                    className={`quiet-control mobile-only-control text-xs lg:hidden ${mobileControlsOpen ? 'quiet-control-active' : ''}`}
                     style={{ minHeight: '30px', padding: '0.18rem 0.6rem' }}
                   >
                     {mobileControlsOpen ? 'Hide Search' : 'Search & Idea'}

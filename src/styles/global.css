@@ -409,6 +409,12 @@ h3,
   color: var(--bg-panel);
 }
 
+@media (min-width: 1024px) {
+  .mobile-only-control {
+    display: none !important;
+  }
+}
+
 /* Horizontal Tab Switcher Box (centered above citations, text-only, zero icons) */
 .horizontal-tab-box {
   display: inline-flex;
