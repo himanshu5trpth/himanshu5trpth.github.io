@@ -188,8 +188,13 @@ export default function SectionCapsuleNav({ routeKey }: { routeKey: CapsuleRoute
     }
   }
 
+  const belowHeadband = routeKey !== 'home' || shrunk;
+
   return (
-    <nav className="section-capsule-wrap no-print" aria-label="Page sections">
+    <nav
+      className={`section-capsule-wrap no-print ${belowHeadband ? 'section-capsule-below-headband' : ''}`}
+      aria-label="Page sections"
+    >
       <div className={`section-capsule ${shrunk ? 'section-capsule-shrunk' : ''}`}>
         {items.map((item) => {
           const isActive = activeId === item.id;

@@ -155,7 +155,12 @@ body {
 .floating-card {
   background-color: var(--bg-card);
   border: 1px solid var(--rule);
+  border-radius: 20px;
   padding: clamp(1.35rem, 3vw, 2.25rem);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 26px -6px var(--shadow-elevated), 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 180ms ease, box-shadow 220ms ease, background-color 200ms ease;
 }
 
 @media (min-width: 768px) {
@@ -401,8 +406,8 @@ h3,
   justify-content: center;
   gap: 0.35rem;
   min-height: 32px;
-  padding: 0.22rem 0.62rem;
-  border-radius: 3px;
+  padding: 0.24rem 0.72rem;
+  border-radius: 9999px;
   border: 1px solid var(--rule-strong);
   background-color: var(--bg-panel);
   color: var(--ink-primary);
@@ -411,7 +416,7 @@ h3,
   line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
 
 .quiet-control:hover {
@@ -445,14 +450,15 @@ h3,
   padding: 4px;
   background-color: var(--bg-panel);
   border: 1px solid var(--rule-strong);
-  border-radius: 8px;
+  border-radius: 9999px;
+  box-shadow: 0 2px 10px -2px var(--shadow-elevated);
 }
 
 .horizontal-tab-btn {
   font-family: var(--font-ui);
   min-height: 36px;
-  padding: 0.35rem 1.1rem;
-  border-radius: 5px;
+  padding: 0.35rem 1.15rem;
+  border-radius: 9999px;
   border: 0;
   background: transparent;
   color: var(--ink-muted);
@@ -486,10 +492,13 @@ h3,
   transform: translateY(-50%);
   z-index: 50;
   width: 48px;
-  background-color: var(--bg-panel);
-  border: 1px solid var(--rule-strong);
-  border-radius: 10px;
+  background-color: var(--glass-bg-elevated);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
   padding: 6px;
+  box-shadow: var(--glass-highlight), 0 8px 24px var(--shadow-elevated);
   display: none;
   flex-direction: column;
   gap: 4px;
@@ -516,7 +525,7 @@ h3,
   gap: 11px;
   height: 38px;
   padding: 0 9px;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 0;
   background: transparent;
   color: var(--ink-muted);
@@ -573,10 +582,12 @@ h3,
   gap: 4px;
   padding: 5px;
   max-width: calc(100vw - 20px);
-  background-color: var(--bg-panel);
-  border: 1px solid var(--rule-strong);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px var(--shadow-elevated);
+  background-color: var(--glass-bg-elevated);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-highlight), 0 8px 24px var(--shadow-elevated);
 }
 
 /* Top-Right Utility Cluster (Global Site Search + Single Theme Toggle) */
@@ -762,7 +773,7 @@ html:not([data-theme="dark"]) .theme-icon-sun {
   min-width: 44px;
   height: 40px;
   padding: 0 10px;
-  border-radius: 7px;
+  border-radius: 12px;
   color: var(--ink-muted);
   text-decoration: none;
   font-size: 0.78rem;
@@ -845,7 +856,7 @@ select:focus-visible,
   font-size: 0.78rem;
   line-height: 1.55;
   padding: 0.85rem 1rem;
-  border-radius: 3px;
+  border-radius: 12px;
   background-color: var(--bg-code);
   border: 1px solid var(--rule);
   color: var(--ink-primary);
@@ -882,12 +893,13 @@ select:focus-visible,
 /* Floating Glassmorphic Top Section Capsule (all routes except Updates) */
 .section-capsule-wrap {
   position: fixed;
-  top: 56px;
+  top: 62px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 36;
   max-width: calc(100vw - 20px);
   pointer-events: none;
+  transition: top 220ms var(--ease-out-expo);
 }
 
 @media (min-width: 768px) and (max-width: 1220px) {
@@ -903,6 +915,14 @@ select:focus-visible,
     top: 10px;
     left: 50%;
     max-width: min(760px, calc(100vw - 440px));
+  }
+}
+
+@media (min-width: 768px) {
+  .section-capsule-wrap.section-capsule-below-headband {
+    top: 64px;
+    left: 50%;
+    max-width: min(760px, calc(100vw - 140px));
   }
 }
 
@@ -1010,7 +1030,7 @@ select:focus-visible,
 }
 
 .main-with-capsule {
-  padding-top: 120px !important;
+  padding-top: 124px !important;
 }
 
 @media (min-width: 768px) {
@@ -1020,12 +1040,12 @@ select:focus-visible,
 }
 
 .main-with-capsule.subpage-offset {
-  padding-top: 118px !important;
+  padding-top: 124px !important;
 }
 
 @media (min-width: 768px) {
   .main-with-capsule.subpage-offset {
-    padding-top: 84px !important;
+    padding-top: 128px !important;
   }
 }
 

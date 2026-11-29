@@ -226,7 +226,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
                 alt={paper.teaser_alt || `Figure for ${paper.title}`}
                 loading="lazy"
                 decoding="async"
-                className="w-full aspect-video border object-cover"
+                className="w-full aspect-video rounded-xl border object-cover"
                 style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--bg-subtle)' }}
               />
             </div>
@@ -469,7 +469,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
           <div className="flex justify-center">
             <div
               aria-label="Publication citation metrics"
-              className="w-full max-w-lg border grid grid-cols-3 divide-x font-ui text-center"
+              className="w-full max-w-lg rounded-2xl overflow-hidden border grid grid-cols-3 divide-x font-ui text-center"
               style={{ borderColor: 'var(--rule-strong)', backgroundColor: 'var(--bg-subtle)' }}
             >
               <div className="px-4 py-3" style={{ borderColor: 'var(--rule)' }}>
@@ -516,7 +516,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search title, author, venue, topic, or arXiv ID (press /)"
-                  className="w-full min-h-[38px] border px-3 py-1.5 text-sm"
+                  className="w-full min-h-[38px] rounded-xl border px-3 py-1.5 text-sm"
                   style={{
                     borderColor: 'var(--rule-strong)',
                     backgroundColor: 'var(--bg-panel)',
@@ -533,7 +533,7 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
                   id="pub-year"
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  className="w-full min-h-[38px] border px-2.5 py-1.5 text-sm"
+                  className="w-full min-h-[38px] rounded-xl border px-2.5 py-1.5 text-sm"
                   style={{
                     borderColor: 'var(--rule-strong)',
                     backgroundColor: 'var(--bg-panel)',
