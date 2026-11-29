@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import AmbientDomainBackground, { type RouteKey } from '@/components/AmbientDomainBackground';
 import PageFlowChoreography from '@/components/PageFlowChoreography';
+import SiteSearchBar from '@/components/SiteSearchBar';
 import { SITE } from '@/data/site';
 
 export interface HighwireMetaItem {
@@ -115,48 +116,51 @@ const isSubPage = routeKey !== 'home';
   <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Top-Right Theme Switcher (Follows Browser/OS Dark Mode by Default, Single Explicit Toggle) -->
-    <button
-      id="theme-toggle-btn"
-      type="button"
-      class="theme-toggle-btn no-print"
-      aria-label="Switch color theme"
-      title="Toggle light or dark mode"
-      data-theme-toggle="true"
-    >
-      <svg
-        class="theme-icon-sun w-4 h-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.9"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+    <!-- Top-Right Utility Cluster: Global Site Search + Single Theme Switcher -->
+    <div class="top-utility-cluster no-print">
+      <SiteSearchBar client:load />
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        class="theme-toggle-btn"
+        aria-label="Switch color theme"
+        title="Toggle light or dark mode"
+        data-theme-toggle="true"
       >
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2" />
-        <path d="M12 20v2" />
-        <path d="m4.93 4.93 1.41 1.41" />
-        <path d="m17.66 17.66 1.41 1.41" />
-        <path d="M2 12h2" />
-        <path d="M20 12h2" />
-        <path d="m6.34 17.66-1.41 1.41" />
-        <path d="m19.07 4.93-1.41 1.41" />
-      </svg>
-      <svg
-        class="theme-icon-moon w-4 h-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.9"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-      </svg>
-    </button>
+        <svg
+          class="theme-icon-sun w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+        <svg
+          class="theme-icon-moon w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+    </div>
 
     <!-- Full-Page Ambient Scroll-Reactive Background Canvas (clearly visible between separated cards) -->
     <AmbientDomainBackground client:load routeKey={routeKey} />
@@ -223,6 +227,109 @@ const isSubPage = routeKey !== 'home';
           };
           if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSystemChange);
           else if (typeof mq.addListener === 'function') mq.addListener(onSystemChange);
+        }
+
+        // Scroll-to-match & auto-fading highlight for ?hl=<term>
+        const highlightMatchInMain = (rawTerm) => {
+          const clean = (rawTerm || '').trim();
+          if (!clean) return false;
+          const root = document.getElementById('main-content');
+          if (!root) return false;
+
+          // Clear any existing active search marks first
+          root.querySelectorAll('mark.site-search-hit').forEach((existing) => {
+            const p = existing.parentNode;
+            if (p) {
+              p.replaceChild(document.createTextNode(existing.textContent || ''), existing);
+              p.normalize();
+            }
+          });
+
+          const qLower = clean.toLowerCase();
+          const words = qLower
+            .split(/\s+/)
+            .filter((w) => w.length >= 3)
+            .sort((a, b) => b.length - a.length);
+          const candidates = [qLower, ...words];
+
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: (node) => {
+              const parent = node.parentElement;
+              if (!parent || !node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+              if (parent.closest('script, style, noscript, svg, canvas, input, textarea, select, [aria-hidden="true"], .no-print')) {
+                return NodeFilter.FILTER_REJECT;
+              }
+              return NodeFilter.FILTER_ACCEPT;
+            },
+          });
+
+          const textNodes = [];
+          let cur;
+          while ((cur = walker.nextNode())) textNodes.push(cur);
+
+          for (const term of candidates) {
+            for (const tn of textNodes) {
+              const val = tn.nodeValue || '';
+              const idx = val.toLowerCase().indexOf(term);
+              if (idx >= 0) {
+                const before = document.createTextNode(val.slice(0, idx));
+                const mark = document.createElement('mark');
+                mark.className = 'site-search-hit';
+                mark.textContent = val.slice(idx, idx + term.length);
+                const after = document.createTextNode(val.slice(idx + term.length));
+
+                const parent = tn.parentNode;
+                if (parent) {
+                  parent.insertBefore(before, tn);
+                  parent.insertBefore(mark, tn);
+                  parent.insertBefore(after, tn);
+                  parent.removeChild(tn);
+
+                  window.requestAnimationFrame(() => {
+                    mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  });
+
+                  window.setTimeout(() => {
+                    mark.classList.add('site-search-hit-fade');
+                  }, 2200);
+
+                  window.setTimeout(() => {
+                    const p = mark.parentNode;
+                    if (p) {
+                      p.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+                      p.normalize();
+                    }
+                  }, 3700);
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        };
+
+        window.__htHighlightText = highlightMatchInMain;
+
+        try {
+          const url = new URL(window.location.href);
+          const hl = url.searchParams.get('hl');
+          if (hl) {
+            url.searchParams.delete('hl');
+            window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+            const runHl = () => {
+              const found = highlightMatchInMain(hl);
+              if (!found) {
+                window.setTimeout(() => highlightMatchInMain(hl), 220);
+              }
+            };
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', runHl, { once: true });
+            } else {
+              runHl();
+            }
+          }
+        } catch {
+          // ignore
         }
 
         async function copyString(text) {
