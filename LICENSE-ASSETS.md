@@ -12,6 +12,7 @@ All Rights Reserved — **no permission is granted to copy, redistribute, or reu
    - `public/apple-touch-icon.png`
    - `public/icon-192.png`
    - `public/icon-512.png`
+   - `public/og-card.png`
    - `public/site.webmanifest`
 
 2. **Photographs & Media Assets:**
