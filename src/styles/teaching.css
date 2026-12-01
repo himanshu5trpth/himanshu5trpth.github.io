@@ -31,7 +31,8 @@ html[data-theme="dark"] .teaching-page {
 }
 
 .teaching-prose {
-  max-width: 74ch;
+  max-width: none;
+  width: 100%;
   font-family: var(--font-body);
 }
 
