@@ -314,16 +314,7 @@ function formatStartLabel(sec: number): string {
 
       <div class="pt-3 border-t space-y-3" style="border-color: var(--rule);">
         <span class="micro-index">LEARNING LOOP</span>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {['1. Formulate', '2. Propose alternatives', '3. Evaluate', '4. Revise'].map((step) => (
-            <div
-              class="rounded-xl border px-3 py-2.5 text-center text-xs font-ui font-medium"
-              style="border-color: var(--rule); background-color: var(--bg-panel); color: var(--ink-primary);"
-            >
-              {step}
-            </div>
-          ))}
-        </div>
+        <FeedbackLoopExplorer client:visible variant="learning" />
       </div>
     </section>
 

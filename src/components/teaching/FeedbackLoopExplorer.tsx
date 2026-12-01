@@ -9,7 +9,7 @@ interface FeedbackStep {
   how: string;
 }
 
-const STEPS: FeedbackStep[] = [
+const FEEDBACK_STEPS: FeedbackStep[] = [
   {
     id: 'ask',
     number: '1',
@@ -44,9 +44,49 @@ const STEPS: FeedbackStep[] = [
   },
 ];
 
+const LEARNING_STEPS: FeedbackStep[] = [
+  {
+    id: 'formulate',
+    number: '1',
+    title: 'Formulate',
+    what: 'Restate the problem, its constraints, and what a failure looks like in the student’s own words before reaching for an algorithm.',
+    why: 'Jumping straight to code or formulas hides unexamined assumptions; defining the problem clearly is half of engineering judgment.',
+    how: 'Students read a concrete failure case or research method, write a concise problem statement, and list the inputs, constraints, and edge cases.',
+  },
+  {
+    id: 'propose',
+    number: '2',
+    title: 'Propose alternatives',
+    what: 'Generate multiple distinct ways to solve the problem rather than settling on the first method presented.',
+    why: 'Comparing competing approaches reveals trade-offs in accuracy, complexity, interpretability, and failure modes.',
+    how: 'In assignments such as "One problem, five solutions," students propose and compare several candidate methods using a structured comparison framework.',
+  },
+  {
+    id: 'evaluate',
+    number: '3',
+    title: 'Evaluate',
+    what: 'Test candidate solutions against empirical evidence, edge cases, and explicit evaluation criteria.',
+    why: 'A method that looks clean on paper can fail under distribution shift, poor scaling, or noisy inputs.',
+    how: 'Students run controlled experiments, inspect error traces and loss curves, and justify why one approach outperforms another under the given constraints.',
+  },
+  {
+    id: 'revise',
+    number: '4',
+    title: 'Revise',
+    what: 'Refine the chosen solution—or replace it with a stronger one—based on what the evaluation exposed.',
+    why: 'Iteration turns mistakes into durable understanding and mirrors how real research and engineering systems improve.',
+    how: 'Students revisit earlier work with new tools (e.g., "Revisiting an old project"), document what changed, and explain why the revised design is stronger.',
+  },
+];
+
 type TabKey = 'what' | 'why' | 'how';
 
-export default function FeedbackLoopExplorer() {
+interface Props {
+  variant?: 'feedback' | 'learning';
+}
+
+export default function FeedbackLoopExplorer({ variant = 'feedback' }: Props) {
+  const STEPS = variant === 'learning' ? LEARNING_STEPS : FEEDBACK_STEPS;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>('what');
 
