@@ -70,8 +70,21 @@ if (paper.pdf_url) highwireMeta.push({ name: 'citation_pdf_url', content: paper.
   <article class="space-y-10">
     <div class="floating-card space-y-6">
       <nav aria-label="Breadcrumb" class="no-print font-ui">
-        <a href="/publications/" class="text-link text-sm">Back to publications</a>
+        <a id="paper-back-link" href="/publications/" class="text-link text-sm">Back to publications</a>
       </nav>
+      <script is:inline>
+        (() => {
+          try {
+            if (new URLSearchParams(window.location.search).get('from') === 'home') {
+              const el = document.getElementById('paper-back-link');
+              if (el) {
+                el.setAttribute('href', '/#home-glance');
+                el.textContent = '← Back to Home';
+              }
+            }
+          } catch {}
+        })();
+      </script>
 
       <header class="space-y-3">
         <h1 class="m-0 text-2xl sm:text-[1.95rem] leading-snug">{paper.title}</h1>
