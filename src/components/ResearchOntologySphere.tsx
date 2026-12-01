@@ -2463,7 +2463,7 @@ export default function ResearchOntologySphere({
       <>
         <div
           ref={shellRef}
-          className="kg-sphere-shell relative flex-1 h-full min-h-[185px] rounded-2xl overflow-hidden border shadow-sm"
+          className="kg-sphere-shell relative flex-1 min-h-[180px] md:min-h-[120px] rounded-2xl overflow-hidden border shadow-sm"
           style={{ borderColor: 'var(--glass-border)', backgroundColor: isDark ? 'var(--bg-page)' : '#FFFFFF' }}
         >
           <button
@@ -2496,7 +2496,7 @@ export default function ResearchOntologySphere({
             </svg>
             Expand View
           </button>
-          {!isExpanded && renderCanvasStage('h-full min-h-[185px]')}
+          {!isExpanded && renderCanvasStage('h-full min-h-[180px] md:min-h-[120px]')}
         </div>
         {expandedModal}
       </>
