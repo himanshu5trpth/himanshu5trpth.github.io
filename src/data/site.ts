@@ -14,7 +14,7 @@ export const SITE = {
   portraitCaption: 'Presenting agentic clinical AI architecture research in San Jose, California (2026).',
   lastReviewed: 'November 2026',
   scholarMetrics: {
-    citations: 159,
+    citations: 160,
     hIndex: 5,
   },
   introParagraph:
