@@ -87,7 +87,10 @@ export default function ClassroomTimeline({ blocks50, blocks75 }: Props) {
                 boxShadow: isSelected ? '0 2px 10px rgba(0,0,0,0.08)' : 'none',
               }}
             >
-              <span className="text-[0.7rem] font-mono opacity-80">{block.minutes} min</span>
+              <div className="flex items-baseline justify-between gap-1">
+                <span className="text-xs font-mono font-bold">{block.duration} min</span>
+                <span className="text-[0.65rem] font-mono opacity-75">Min {block.minutes}</span>
+              </div>
               <span className="text-xs font-semibold leading-snug mt-1">{block.activity}</span>
               <span className="text-[0.68rem] font-ui opacity-75 mt-1">{block.category}</span>
             </button>

@@ -141,12 +141,12 @@ export const TOOLKIT_PEOPLE: ToolkitPerson[] = [
 
 export const TOOLKIT_JOURNALS: ToolkitLinkItem[] = [
   { label: 'College Teaching', href: 'https://www.tandfonline.com/journals/vcol20' },
-  { label: 'Journal on Excellence in College Teaching' },
+  { label: 'Journal on Excellence in College Teaching', href: 'https://celt.miamioh.edu/index.php/JECT' },
   { label: 'Journal of the Scholarship of Teaching and Learning', href: 'https://scholarworks.iu.edu/journals/index.php/josotl' },
 ];
 
 export const TOOLKIT_CONFERENCES: ToolkitLinkItem[] = [
-  { label: 'Lilly Conference on College and University Teaching' },
+  { label: 'Lilly Conference on College and University Teaching', href: 'https://www.lillyconferences.com/' },
   { label: 'IEEE Frontiers in Education (FIE)', href: 'https://fie-conference.org/' },
   { label: 'ACM SIGCSE Technical Symposium', href: 'https://sigcse.org/' },
 ];
@@ -157,8 +157,14 @@ export const TOOLKIT_BOOKS: ToolkitLinkItem[] = [
     href: 'https://kpcrossacademy.org/',
     detail: 'K. Patricia Cross Academy companion resources.',
   },
-  { label: 'Marilla Svinicki & Wilbert J. McKeachie — McKeachie’s Teaching Tips' },
-  { label: 'Terry Doyle & Todd Zakrajsek — The New Science of Learning' },
+  {
+    label: 'Marilla Svinicki & Wilbert J. McKeachie — McKeachie’s Teaching Tips',
+    href: 'https://discover.library.unt.edu/catalog/b4484490',
+  },
+  {
+    label: 'Terry Doyle & Todd Zakrajsek — The New Science of Learning',
+    href: 'https://books.google.com/books/about/The_New_Science_of_Learning.html?id=heNaAQAAQBAJ',
+  },
 ];
 
 export const TOOLKIT_RESOURCES: ToolkitLinkItem[] = [

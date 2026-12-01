@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import TalkVideoFacade from '@/components/TalkVideoFacade';
 import CourseSchedule from '@/components/teaching/CourseSchedule';
 import ClassroomTimeline from '@/components/teaching/ClassroomTimeline';
-import GradientDescentDemo from '@/components/teaching/GradientDescentDemo';
+import FeedbackLoopExplorer from '@/components/teaching/FeedbackLoopExplorer';
 import { TEACHING_RESEARCH_IMPACT_SLUGS } from '@/data/site';
 import {
   ASSESSMENT_PLAN,
@@ -37,7 +37,7 @@ const teachingVideos = teachingRows.filter((r) => r.entry_type === 'video');
 const coursesAndWorkshops = teachingRows.filter(
   (r) => r.entry_type === 'course' || r.entry_type === 'workshop'
 );
-const volunteerWorks = teachingRows.filter((r) => r.entry_type === 'volunteer');
+const volunteerWorks = teachingRows.filter((r) => (r.entry_type as string) === 'volunteer');
 const teachingAssessments = teachingRows.filter((r) => r.entry_type === 'assessment');
 
 function formatStartLabel(sec: number): string {
@@ -57,14 +57,14 @@ function formatStartLabel(sec: number): string {
     <header class="floating-card apple-liquid-glass space-y-5">
       <div class="space-y-3">
         <h1 class="m-0">Teaching</h1>
-        <div class="teaching-prose space-y-3 text-[1rem] leading-[1.76]" style="color: var(--ink-secondary);">
+        <div class="teaching-prose space-y-3 text-[1rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
           {TEACHING_HERO.paragraphs.map((p) => (
-            <p class="m-0">{p}</p>
+            <p class="m-0 prose-justified">{p}</p>
           ))}
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm font-ui">
-          <a href="#course-portfolio" class="text-link">Explore course portfolio ↓</a>
           <a href="#teaching-experience" class="text-link">Teaching experience ↓</a>
+          <a href="#course-portfolio" class="text-link">Explore course portfolio ↓</a>
         </div>
       </div>
 
@@ -75,7 +75,7 @@ function formatStartLabel(sec: number): string {
             <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
               {pillar.title}
             </p>
-            <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-muted);">
+            <p class="m-0 text-[0.94rem] leading-relaxed prose-justified" style="color: var(--ink-muted);">
               {pillar.body}
             </p>
           </div>
@@ -97,24 +97,35 @@ function formatStartLabel(sec: number): string {
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <div class="flex flex-wrap items-baseline gap-2">
                   <span class="micro-index uppercase">{item.entry_type}</span>
-                  <h3 class="m-0 font-subheading text-[1.06rem] font-semibold" style="color: var(--ink-primary);">
+                  <h3 class="m-0 font-subheading text-[1.08rem] font-semibold" style="color: var(--ink-primary);">
                     {item.title}
                   </h3>
                 </div>
-                {item.term_or_date && (
+                {item.date && (
                   <span class="text-xs font-mono" style="color: var(--ink-muted);">
-                    {item.term_or_date}
+                    {item.date}
                   </span>
                 )}
               </div>
-              {(item.role || item.institution || item.venue) && (
+              {(item.role_or_instrument || item.venue || item.location) && (
                 <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
-                  {[item.role, item.institution, item.venue].filter(Boolean).join(' · ')}
+                  {[item.role_or_instrument, item.venue, item.location].filter(Boolean).join(' · ')}
                 </p>
               )}
-              {item.summary && (
-                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
-                  {item.summary}
+              {item.topics_taught && (
+                <p class="m-0 text-[0.97rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  <strong class="font-ui text-xs uppercase tracking-wider mr-1.5" style="color: var(--ink-primary);">
+                    Topics &amp; Scope:
+                  </strong>
+                  {item.topics_taught}
+                </p>
+              )}
+              {item.how_taught && (
+                <p class="m-0 text-[0.97rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  <strong class="font-ui text-xs uppercase tracking-wider mr-1.5" style="color: var(--ink-primary);">
+                    How I Taught:
+                  </strong>
+                  {item.how_taught}
                 </p>
               )}
               {item.link_url && (
@@ -147,10 +158,10 @@ function formatStartLabel(sec: number): string {
       <div class="space-y-6 divide-y" style="border-color: var(--rule);">
         {AUTOBIOGRAPHY_QAS.map((qa) => (
           <article class="pt-5 first:pt-0 space-y-2" style="border-color: var(--rule);">
-            <h3 class="m-0 font-subheading text-[1.04rem] font-semibold" style="color: var(--ink-primary);">
+            <h3 class="m-0 font-subheading text-[1.06rem] font-semibold" style="color: var(--ink-primary);">
               {qa.question}
             </h3>
-            <p class="m-0 teaching-prose text-sm leading-[1.75]" style="color: var(--ink-secondary);">
+            <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
               {qa.answer}
             </p>
           </article>
@@ -171,7 +182,7 @@ function formatStartLabel(sec: number): string {
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
           {TOOLKIT_PEOPLE.map((person) => (
             <div class="rounded-xl border p-4 space-y-1.5" style="border-color: var(--rule); background-color: var(--bg-panel);">
-              <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+              <p class="m-0 font-subheading text-[1rem] font-semibold" style="color: var(--ink-primary);">
                 {person.name}
               </p>
               {person.affiliation && (
@@ -179,7 +190,7 @@ function formatStartLabel(sec: number): string {
                   {person.affiliation}
                 </p>
               )}
-              <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+              <p class="m-0 text-[0.95rem] leading-[1.7] prose-justified" style="color: var(--ink-secondary);">
                 {person.note}
               </p>
             </div>
@@ -191,7 +202,7 @@ function formatStartLabel(sec: number): string {
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2 pt-2 border-t" style="border-color: var(--rule);">
         <div class="space-y-2.5">
           <span class="micro-index">TEACHING SCHOLARSHIP I READ</span>
-          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+          <ul class="m-0 pl-4 space-y-2 text-[0.96rem] leading-relaxed" style="color: var(--ink-secondary);">
             {TOOLKIT_JOURNALS.map((item) => (
               <li>
                 {item.href ? (
@@ -209,7 +220,7 @@ function formatStartLabel(sec: number): string {
 
         <div class="space-y-2.5">
           <span class="micro-index">WHERE TEACHERS MEET</span>
-          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+          <ul class="m-0 pl-4 space-y-2 text-[0.96rem] leading-relaxed" style="color: var(--ink-secondary);">
             {TOOLKIT_CONFERENCES.map((item) => (
               <li>
                 {item.href ? (
@@ -227,7 +238,7 @@ function formatStartLabel(sec: number): string {
 
         <div class="space-y-2.5">
           <span class="micro-index">ON MY SHELF</span>
-          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+          <ul class="m-0 pl-4 space-y-2 text-[0.96rem] leading-relaxed" style="color: var(--ink-secondary);">
             {TOOLKIT_BOOKS.map((item) => (
               <li>
                 {item.href ? (
@@ -245,7 +256,7 @@ function formatStartLabel(sec: number): string {
 
         <div class="space-y-2.5">
           <span class="micro-index">RESOURCES I USE</span>
-          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+          <ul class="m-0 pl-4 space-y-2 text-[0.96rem] leading-relaxed" style="color: var(--ink-secondary);">
             {TOOLKIT_RESOURCES.map((item) => (
               <li>
                 {item.href ? (
@@ -265,7 +276,7 @@ function formatStartLabel(sec: number): string {
       <!-- Preparation & mentoring -->
       <div class="pt-3 border-t space-y-1.5" style="border-color: var(--rule);">
         <span class="micro-index">PREPARATION &amp; MENTORING</span>
-        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+        <p class="m-0 teaching-prose text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
           My preparation combines university TA training, workshop facilitation in applied AI, and ongoing
           conversations with faculty mentors and peers about how to make algorithmic and mathematical reasoning
           visible to students without losing rigor.
@@ -280,7 +291,7 @@ function formatStartLabel(sec: number): string {
         <h2 id="teaching-philosophy-heading" class="m-0">Teaching Philosophy</h2>
       </div>
 
-      <p class="m-0 teaching-prose text-sm leading-[1.75]" style="color: var(--ink-secondary);">
+      <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
         My teaching philosophy centers on helping students move from following recipes to evaluating assumptions,
         comparing alternatives, and defending their own engineering decisions.
       </p>
@@ -290,11 +301,11 @@ function formatStartLabel(sec: number): string {
           <div class="pt-4 first:pt-0 grid grid-cols-1 gap-2 sm:grid-cols-12" style="border-color: var(--rule);">
             <div class="sm:col-span-3 flex items-baseline gap-2">
               <span class="micro-index">{stmt.index}</span>
-              <span class="font-subheading text-sm font-semibold" style="color: var(--ink-primary);">
+              <span class="font-subheading text-[0.96rem] font-semibold" style="color: var(--ink-primary);">
                 {stmt.starter}
               </span>
             </div>
-            <p class="m-0 sm:col-span-9 text-sm leading-[1.72]" style="color: var(--ink-secondary);">
+            <p class="m-0 sm:col-span-9 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
               {stmt.body}
             </p>
           </div>
@@ -334,23 +345,23 @@ function formatStartLabel(sec: number): string {
         <p class="m-0 font-subheading text-base font-medium" style="color: var(--ink-primary);">
           Computational Foundations of Machine Learning
         </p>
-        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+        <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
           Upper-division undergraduate course (3 credit hours; paired graduate extension CS 583). Designed to build
           first-principles fluency in how learning algorithms optimize, generalize, and fail under real constraints.
         </p>
       </div>
 
       <!-- Course metadata -->
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border p-4 text-sm" style="border-color: var(--rule); background-color: var(--bg-panel);">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border p-4 text-[0.95rem]" style="border-color: var(--rule); background-color: var(--bg-panel);">
         <div>
           <span class="micro-index">PREREQUISITES (UA CATALOG)</span>
-          <p class="m-0 mt-1" style="color: var(--ink-primary);">
+          <p class="m-0 mt-1 leading-relaxed" style="color: var(--ink-primary);">
             CS 201 (Data Structures &amp; Algorithms), MATH 237 (Linear Algebra), and MATH 355 (Theory of Probability) or GES 255.
           </p>
         </div>
         <div>
           <span class="micro-index">COURSE GOAL</span>
-          <p class="m-0 mt-1" style="color: var(--ink-secondary);">
+          <p class="m-0 mt-1 leading-relaxed prose-justified" style="color: var(--ink-secondary);">
             Equip students to implement core learning algorithms from scratch, diagnose failure modes empirically, and justify model choices.
           </p>
         </div>
@@ -396,7 +407,7 @@ function formatStartLabel(sec: number): string {
       <div class="space-y-3">
         <span class="micro-index">15-WEEK COURSE TIMETABLE</span>
         <CourseSchedule client:visible weeks={COURSE_WEEKS} />
-        <p class="m-0 text-xs leading-relaxed" style="color: var(--ink-muted);">
+        <p class="m-0 text-[0.92rem] leading-relaxed prose-justified" style="color: var(--ink-muted);">
           <strong>CS 583 graduate extension:</strong> Graduate students complete an additional literature critique and
           a replication/ablation study on a current venue paper, presented during Week 15.
         </p>
@@ -406,7 +417,7 @@ function formatStartLabel(sec: number): string {
       <div class="space-y-3">
         <span class="micro-index">ASSESSMENT WEIGHTING (100%)</span>
         <div
-          className="flex w-full overflow-hidden rounded-xl border"
+          class="flex w-full overflow-hidden rounded-xl border"
           style="border-color: var(--rule); min-height: 44px;"
           role="img"
           aria-label="Assessment breakdown: 35% Problem Sets, 30% Capstone Project, 15% Midterm Exam, 10% In-Class Diagnostics, 10% Peer Review and Critique"
@@ -470,10 +481,10 @@ function formatStartLabel(sec: number): string {
         {SIGNATURE_ASSIGNMENTS.map((item) => (
           <article class="rounded-xl border p-4 flex flex-col justify-between space-y-3" style="border-color: var(--rule); background-color: var(--bg-panel);">
             <div class="space-y-2">
-              <h3 class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
+              <h3 class="m-0 font-subheading text-[1.04rem] font-semibold" style="color: var(--ink-primary);">
                 {item.title}
               </h3>
-              <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+              <p class="m-0 text-[0.95rem] leading-[1.7] prose-justified" style="color: var(--ink-secondary);">
                 {item.body}
               </p>
             </div>
@@ -494,7 +505,7 @@ function formatStartLabel(sec: number): string {
           <span class="micro-index">07</span>
           <h2 id="classroom-practice-heading" class="m-0">How I Structure a Class &amp; Sample Lesson</h2>
         </div>
-        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+        <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
           Every class session begins with a concrete problem or failure case before introducing formal notation,
           alternating short explanations with live tracing and small-group checks.
         </p>
@@ -509,7 +520,7 @@ function formatStartLabel(sec: number): string {
           <h3 class="m-0 font-subheading text-[1.08rem] font-semibold" style="color: var(--ink-primary);">
             Why does gradient descent fail to converge?
           </h3>
-          <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
             Students predict what happens when step size η crosses the stability boundary, test their prediction on a
             1D quadratic, and derive the 2/L bound before applying it to real feature-scaling bugs.
           </p>
@@ -537,8 +548,6 @@ function formatStartLabel(sec: number): string {
             </tbody>
           </table>
         </div>
-
-        <GradientDescentDemo client:visible />
       </div>
     </section>
 
@@ -549,7 +558,7 @@ function formatStartLabel(sec: number): string {
           <span class="micro-index">08</span>
           <h2 id="teaching-demos-heading" class="m-0">Teaching Demonstrations &amp; Recorded Walkthroughs</h2>
         </div>
-        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+        <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
           Recorded technical seminars and live walkthroughs illustrating how I present system architectures, failure
           cases, and step-by-step reasoning to mixed technical audiences.
         </p>
@@ -594,20 +603,25 @@ function formatStartLabel(sec: number): string {
                     <h3 class="m-0 font-subheading text-[1.1rem] font-semibold" style="color: var(--ink-primary);">
                       {video.title}
                     </h3>
-                    {video.term_or_date && (
+                    {video.date && (
                       <span class="text-xs font-mono" style="color: var(--ink-muted);">
-                        {video.term_or_date}
+                        {video.date}
                       </span>
                     )}
                   </div>
-                  {(video.role || video.venue || video.institution) && (
+                  {(video.role_or_instrument || video.venue || video.location) && (
                     <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
-                      {[video.role, video.venue, video.institution].filter(Boolean).join(' · ')}
+                      {[video.role_or_instrument, video.venue, video.location].filter(Boolean).join(' · ')}
                     </p>
                   )}
-                  {video.summary && (
-                    <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
-                      {video.summary}
+                  {video.topics_taught && (
+                    <p class="m-0 text-[0.97rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                      {video.topics_taught}
+                    </p>
+                  )}
+                  {video.how_taught && (
+                    <p class="m-0 text-[0.95rem] leading-[1.7] prose-justified" style="color: var(--ink-muted);">
+                      {video.how_taught}
                     </p>
                   )}
                 </div>
@@ -625,23 +639,14 @@ function formatStartLabel(sec: number): string {
           <span class="micro-index">09</span>
           <h2 id="teaching-assessments-heading" class="m-0">Teaching Assessments &amp; Student Feedback</h2>
         </div>
-        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+        <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
           I treat student feedback as an ongoing diagnostic rather than an end-of-term formality. Short mid-semester
           check-ins and minute papers let me identify where explanations or assignments are unclear while there is
-          still time to adjust.
+          still time to adjust. Select any step below to explore what I do, why it matters, and how it works in practice.
         </p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {['1. Ask', '2. Review responses', '3. Adjust instruction', '4. Check understanding again'].map((step) => (
-          <div
-            class="rounded-xl border px-3 py-2.5 text-center text-xs font-ui font-medium"
-            style="border-color: var(--rule); background-color: var(--bg-panel); color: var(--ink-primary);"
-          >
-            {step}
-          </div>
-        ))}
-      </div>
+      <FeedbackLoopExplorer client:visible />
 
       {teachingAssessments.length > 0 ? (
         <div class="space-y-4 divide-y" style="border-color: var(--rule);">
@@ -651,22 +656,22 @@ function formatStartLabel(sec: number): string {
                 <h3 class="m-0 font-subheading text-base font-semibold" style="color: var(--ink-primary);">
                   {item.title}
                 </h3>
-                {item.term_or_date && (
+                {item.date && (
                   <span class="text-xs font-mono" style="color: var(--ink-muted);">
-                    {item.term_or_date}
+                    {item.date}
                   </span>
                 )}
               </div>
-              {item.summary && (
-                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
-                  {item.summary}
+              {item.topics_taught && (
+                <p class="m-0 text-[0.96rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
+                  {item.topics_taught}
                 </p>
               )}
             </article>
           ))}
         </div>
       ) : (
-        <p class="m-0 text-sm italic" style="color: var(--ink-muted);">
+        <p class="m-0 text-[0.94rem] italic prose-justified" style="color: var(--ink-muted);">
           Formal instructor-of-record course evaluations will be added here as verified institutional reports become available.
         </p>
       )}
@@ -682,10 +687,10 @@ function formatStartLabel(sec: number): string {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         {INCLUSIVE_PRACTICES.map((item) => (
           <article class="rounded-xl border p-4 space-y-1.5" style="border-color: var(--rule); background-color: var(--bg-panel);">
-            <h3 class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+            <h3 class="m-0 font-subheading text-[1rem] font-semibold" style="color: var(--ink-primary);">
               {item.title}
             </h3>
-            <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+            <p class="m-0 text-[0.95rem] leading-[1.7] prose-justified" style="color: var(--ink-secondary);">
               {item.body}
             </p>
             {item.linkHref && item.linkLabel && (
@@ -708,7 +713,7 @@ function formatStartLabel(sec: number): string {
             <span class="micro-index">11</span>
             <h2 id="research-to-teaching-heading" class="m-0">Research Impact on Teaching, Advising &amp; Admissions</h2>
           </div>
-          <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
             My research on grounded retrieval and structured AI systems directly informs how I think about classroom
             support, student advising, and transparent academic assistance.
           </p>
@@ -718,9 +723,9 @@ function formatStartLabel(sec: number): string {
           {eduPapers.map((paper) => (
             <article class="pt-5 first:pt-0 space-y-1.5" style="border-color: var(--rule);">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
-                  {paper.url ? (
-                    <a href={paper.url} target="_blank" rel="noopener noreferrer" class="text-link">
+                <h3 class="m-0 font-subheading text-[1.04rem] font-semibold" style="color: var(--ink-primary);">
+                  {paper.source_url ? (
+                    <a href={paper.source_url} target="_blank" rel="noopener noreferrer" class="text-link">
                       {paper.title} ↗
                     </a>
                   ) : (
@@ -739,7 +744,7 @@ function formatStartLabel(sec: number): string {
                 </p>
               )}
               {paper.summary && (
-                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                <p class="m-0 text-[0.96rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
                   {paper.summary}
                 </p>
               )}
@@ -757,7 +762,7 @@ function formatStartLabel(sec: number): string {
             <span class="micro-index">12</span>
             <h2 id="community-volunteering-heading" class="m-0">Community Teaching &amp; Volunteering</h2>
           </div>
-          <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          <p class="m-0 teaching-prose text-[0.98rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
             Teaching outside the university classroom shaped how I explain fundamentals to learners with varied
             backgrounds and access to resources.
           </p>
@@ -767,23 +772,28 @@ function formatStartLabel(sec: number): string {
           {volunteerWorks.map((item) => (
             <article class="pt-5 first:pt-0 space-y-1.5" style="border-color: var(--rule);">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
+                <h3 class="m-0 font-subheading text-[1.04rem] font-semibold" style="color: var(--ink-primary);">
                   {item.title}
                 </h3>
-                {item.term_or_date && (
+                {item.date && (
                   <span class="text-xs font-mono" style="color: var(--ink-muted);">
-                    {item.term_or_date}
+                    {item.date}
                   </span>
                 )}
               </div>
-              {(item.role || item.institution || item.venue) && (
+              {(item.role_or_instrument || item.venue || item.location) && (
                 <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
-                  {[item.role, item.institution, item.venue].filter(Boolean).join(' · ')}
+                  {[item.role_or_instrument, item.venue, item.location].filter(Boolean).join(' · ')}
                 </p>
               )}
-              {item.summary && (
-                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
-                  {item.summary}
+              {item.topics_taught && (
+                <p class="m-0 text-[0.96rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+                  {item.topics_taught}
+                </p>
+              )}
+              {item.how_taught && (
+                <p class="m-0 text-[0.95rem] leading-[1.7] prose-justified" style="color: var(--ink-muted);">
+                  {item.how_taught}
                 </p>
               )}
               {item.link_url && (

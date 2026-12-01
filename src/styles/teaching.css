@@ -32,6 +32,19 @@ html[data-theme="dark"] .teaching-page {
 
 .teaching-prose {
   max-width: 74ch;
+  font-family: var(--font-body);
+}
+
+.teaching-page p {
+  font-family: var(--font-body);
+}
+
+.teaching-page .font-ui {
+  font-family: var(--font-ui);
+}
+
+.teaching-page .font-subheading {
+  font-family: var(--font-subheading);
 }
 
 @media (max-width: 639px) {
@@ -53,9 +66,9 @@ html[data-theme="dark"] .teaching-page {
 .teaching-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-ui);
-  font-size: 0.84rem;
-  line-height: 1.45;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
   text-align: left;
 }
 
