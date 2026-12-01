@@ -994,7 +994,7 @@ select:focus-visible,
 /* Floating Glassmorphic Top Section Capsule (all routes except Updates) */
 .section-capsule-wrap {
   position: fixed;
-  top: 62px;
+  top: calc(var(--headband-h) + 0.65rem);
   left: 50%;
   transform: translateX(-50%);
   z-index: 36;
@@ -1155,13 +1155,13 @@ html[data-friction-visible="true"] .section-capsule-wrap {
   }
 
   .section-capsule:hover .section-capsule-item,
-  .section-capsule:focus-within .section-capsule-item {
+  .section-capsule:has(:focus-visible) .section-capsule-item {
     min-width: 64px;
     padding: 5px 12px;
   }
 
   .section-capsule:hover .section-capsule-label,
-  .section-capsule:focus-within .section-capsule-label {
+  .section-capsule:has(:focus-visible) .section-capsule-label {
     max-height: 18px;
     opacity: 1;
     margin-top: 3px;
@@ -1169,7 +1169,7 @@ html[data-friction-visible="true"] .section-capsule-wrap {
 }
 
 .main-with-capsule {
-  padding-top: 124px !important;
+  padding-top: calc(var(--headband-h) + 4.4rem) !important;
 }
 
 @media (min-width: 768px) {
@@ -1179,7 +1179,7 @@ html[data-friction-visible="true"] .section-capsule-wrap {
 }
 
 .main-with-capsule.subpage-offset {
-  padding-top: 124px !important;
+  padding-top: calc(var(--headband-h) + 4.4rem) !important;
 }
 
 @media (min-width: 768px) {

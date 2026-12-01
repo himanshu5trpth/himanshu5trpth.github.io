@@ -183,7 +183,8 @@ export default function SectionCapsuleNav({ routeKey }: { routeKey: CapsuleRoute
     return null;
   }
 
-  function handleJump(item: CapsuleItem) {
+  function handleJump(item: CapsuleItem, btn?: HTMLButtonElement | null) {
+    btn?.blur();
     setActiveId(item.id);
     if (routeKey === 'publications') {
       window.dispatchEvent(new CustomEvent('ht-pubs-jump', { detail: { targetId: item.id } }));
@@ -209,7 +210,7 @@ export default function SectionCapsuleNav({ routeKey }: { routeKey: CapsuleRoute
             <button
               key={item.id}
               type="button"
-              onClick={() => handleJump(item)}
+              onClick={(e) => handleJump(item, e.currentTarget)}
               title={item.fullTitle}
               aria-label={item.fullTitle}
               aria-current={isActive ? 'location' : undefined}
