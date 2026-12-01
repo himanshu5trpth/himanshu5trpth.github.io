@@ -85,9 +85,19 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
   const currentSubhead = ACTIVE_TAB_TITLE[routeKey];
 
   const [showHeadband, setShowHeadband] = useState(routeKey !== 'home');
+  const [fromHome, setFromHome] = useState(false);
   const [downFriction, setDownFriction] = useState(0);
   const [upFriction, setUpFriction] = useState(0);
   const [morphingTo, setMorphingTo] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      setFromHome(params.get('from') === 'home');
+    } catch {
+      setFromHome(false);
+    }
+  }, []);
 
   const downTensionRef = useRef(0);
   const upTensionRef = useRef(0);
@@ -171,6 +181,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
 
   // Bi-directional deliberate overscroll gate (blocks edge-arrival inertia & tiny nudges; triggers on 1-2 decent extra scrolls)
   useEffect(() => {
+    if (fromHome) return;
     const THRESHOLD = 340;
     const MAX_WHEEL_STEP = 140;
     const EDGE_REST_MS = 320;
@@ -299,7 +310,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [routeKey, next, prev]);
+  }, [routeKey, next, prev, fromHome]);
 
   const headbandSubLabel = morphingTo !== null ? morphingTo : currentSubhead;
   const pullY = morphingTo ? -22 : -Math.round(downFriction * 14);
@@ -365,7 +376,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
       </div>
 
       {/* Top Upward-Scroll Friction Indicator (appears cleanly beneath headband when scrolling up at top) */}
-      {prev && upFriction > 0.01 && (
+      {!fromHome && prev && upFriction > 0.01 && (
         <div
           className="top-friction-banner no-print"
           role="status"
@@ -395,7 +406,51 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
         </div>
       )}
 
-      {/* Bottom Interactive Next-Tab Teaser with Tactile Friction Meter */}
+      {/* Bottom Interactive Next-Tab Teaser (or Back to Home when reached from Home tab) */}
+      {fromHome ? (
+        <section aria-label="Return to Home" className="no-print">
+          <a
+            href="/#home-glance"
+            className="block w-full text-left floating-card apple-liquid-glass no-underline transition-all duration-200 group"
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex items-start gap-3">
+                <svg
+                  className="w-5 h-5 mt-1 shrink-0 transition-transform duration-150 group-hover:-translate-x-1"
+                  style={{ color: 'var(--accent-blue)' }}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+                <div className="space-y-1">
+                  <span
+                    className="block font-mono-data text-[0.72rem] uppercase tracking-wider"
+                    style={{ color: 'var(--accent-terracotta)' }}
+                  >
+                    Back to overview · Click to return
+                  </span>
+                  <span
+                    className="block font-display text-2xl sm:text-3xl font-semibold tracking-tight transition-colors group-hover:text-[var(--accent-blue)]"
+                    style={{ color: 'var(--ink-primary)' }}
+                  >
+                    Home
+                  </span>
+                  <span className="block font-ui text-sm" style={{ color: 'var(--ink-muted)' }}>
+                    Return to About Me, Research, Knowledge Graph, Patents &amp; Education
+                  </span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </section>
+      ) : (
       <section aria-label={`Continue to ${next.label}`} className="no-print">
         <button
           type="button"
@@ -466,6 +521,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
           </div>
         </button>
       </section>
+      )}
     </>
   );
 }

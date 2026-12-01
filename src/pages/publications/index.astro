@@ -20,24 +20,26 @@ const items: PublicationItem[] = profile.scholar.map((rec) => ({
   canonicalPath="/publications/"
 >
   <div class="space-y-10 sm:space-y-12">
-    <header class="floating-card apple-liquid-glass space-y-4">
-      <h1 class="m-0">Publications &amp; Patents</h1>
-      <div class="flex flex-col gap-4">
-        <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
-          My curiosity has taken me across several disciplines, from restoring underwater photographs and designing smart
-          kitchen utensils to developing intelligent systems that assist physicians in clinical decision-making. Although
-          I maintain an interest in exploring problems across different domains, much of my research focuses on healthcare
-          and solving the challenges associated with introducing intelligent systems into clinical practice.
-        </p>
-        <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
-          I enjoy turning ideas into something that can be tested, challenged, and put to use. Some ideas lead to
-          publications, others take the form of inventions, and a few remain in my notes, waiting to be revisited.
-        </p>
-        <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
-          Below is a collection of my publications, patents, and collaborative research contributions.
-        </p>
-      </div>
-    </header>
+    <div class="min-h-[calc(100dvh-9.25rem)] md:min-h-[calc(100dvh-7.5rem)] flex items-center">
+      <header class="floating-card apple-liquid-glass w-full space-y-4">
+        <h1 class="m-0">Publications &amp; Patents</h1>
+        <div class="flex flex-col gap-4">
+          <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+            My curiosity has taken me across several disciplines, from restoring underwater photographs and designing smart
+            kitchen utensils to developing intelligent systems that assist physicians in clinical decision-making. Although
+            I maintain an interest in exploring problems across different domains, much of my research focuses on healthcare
+            and solving the challenges associated with introducing intelligent systems into clinical practice.
+          </p>
+          <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+            I enjoy turning ideas into something that can be tested, challenged, and put to use. Some ideas lead to
+            publications, others take the form of inventions, and a few remain in my notes, waiting to be revisited.
+          </p>
+          <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+            Below is a collection of my publications, patents, and collaborative research contributions.
+          </p>
+        </div>
+      </header>
+    </div>
 
     <section class="floating-card" aria-label="Publications and Patents Explorer">
       <PublicationExplorer

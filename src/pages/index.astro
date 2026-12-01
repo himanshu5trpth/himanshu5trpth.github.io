@@ -157,7 +157,7 @@ const fellowshipLine = INTERNSHIPS.map((i) => {
                   <span aria-hidden="true" style="color: var(--rule-strong);">·</span>
                   <span><span style="color: var(--ink-muted);">Papers</span> <span style="color: var(--accent-terracotta);">{totalWorks}</span></span>
                 </div>
-                <a href="/publications/" class="quiet-control text-[0.72rem] whitespace-nowrap" style="min-height: 1.6rem; padding: 0.05rem 0.6rem;">
+                <a href="/publications/?from=home" class="quiet-control text-[0.72rem] whitespace-nowrap" style="min-height: 1.6rem; padding: 0.05rem 0.6rem;">
                   See all {totalWorks}
                 </a>
               </div>
@@ -167,7 +167,7 @@ const fellowshipLine = INTERNSHIPS.map((i) => {
               {fivePapers.map((paper) => (
                 <li class="py-1.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4" style="border-color: var(--rule);">
                   <a
-                    href={`/publications/${paper.slug}/`}
+                    href={`/publications/${paper.slug}/?from=home`}
                     class="min-w-0 glance-text no-underline hover:underline underline-offset-3"
                     style="color: var(--ink-primary);"
                   >
@@ -206,10 +206,10 @@ const fellowshipLine = INTERNSHIPS.map((i) => {
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-baseline gap-2">
-                      <span class="micro-index micro-index-green">02</span>
+                      <span class="micro-index">02</span>
                       <h2 id="patents-heading" class="m-0 text-base">Patents</h2>
                     </div>
-                    <a href="/publications/?tab=patents" class="quiet-control text-[0.72rem] no-print" style="min-height: 1.6rem; padding: 0.05rem 0.6rem;">
+                    <a href="/publications/?tab=patents&from=home" class="quiet-control text-[0.72rem] no-print" style="min-height: 1.6rem; padding: 0.05rem 0.6rem;">
                       Show all patents
                     </a>
                   </div>
@@ -236,37 +236,53 @@ const fellowshipLine = INTERNSHIPS.map((i) => {
           <div class="flex-1 flex flex-col justify-between gap-4">
             <div class="flex-1 flex flex-col justify-between space-y-2">
               <div class="flex items-baseline gap-2">
-                <span class="micro-index">03</span>
+                <span class="micro-index micro-index-green">03</span>
                 <h2 id="edu-work-heading" class="m-0 text-base">Education</h2>
               </div>
               <ul class="flex-1 flex flex-col justify-between list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-                {glanceEducation.map((ed) => (
-                  <li class="py-2 first:pt-0 last:pb-0" style="border-color: var(--rule);">
-                    <div class="flex items-baseline justify-between gap-2">
-                      <p class="m-0 min-w-0 glance-text" style="color: var(--ink-primary);">{ed.degree}</p>
-                      <span class="shrink-0 text-[0.65rem] font-mono-data accent-green-text">{ed.years}</span>
-                    </div>
-                    <p class="m-0 text-[0.68rem] leading-[1.35]" style="color: var(--ink-muted);">{ed.institution}</p>
-                  </li>
-                ))}
+                {glanceEducation.map((ed) => {
+                  const isPresent = ed.years.includes('Present');
+                  return (
+                    <li class="py-2 first:pt-0 last:pb-0" style="border-color: var(--rule);">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <p class="m-0 min-w-0 glance-text" style="color: var(--ink-primary);">{ed.degree}</p>
+                        <span
+                          class={`shrink-0 text-[0.65rem] font-mono-data ${isPresent ? 'accent-green-text' : ''}`}
+                          style={isPresent ? undefined : 'color: var(--ink-muted);'}
+                        >
+                          {ed.years}
+                        </span>
+                      </div>
+                      <p class="m-0 text-[0.68rem] leading-[1.35]" style="color: var(--ink-muted);">{ed.institution}</p>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
             <div class="flex-1 flex flex-col justify-between space-y-2 pt-3 border-t" style="border-color: var(--rule);">
               <div class="flex items-baseline gap-2">
-                <span class="micro-index micro-index-green">04</span>
+                <span class="micro-index">04</span>
                 <h2 class="m-0 text-base">Work Experience</h2>
               </div>
               <ul class="flex-1 flex flex-col justify-between list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-                {glanceWork.map((exp) => (
-                  <li class="py-2 first:pt-0 last:pb-0" style="border-color: var(--rule);">
-                    <div class="flex items-baseline justify-between gap-2">
-                      <p class="m-0 min-w-0 glance-text" style="color: var(--ink-primary);">{exp.role}</p>
-                      <span class="shrink-0 text-[0.65rem] font-mono-data" style="color: var(--ink-muted);">{exp.years}</span>
-                    </div>
-                    <p class="m-0 text-[0.68rem] leading-[1.35]" style="color: var(--ink-muted);">{exp.organization}</p>
-                  </li>
-                ))}
+                {glanceWork.map((exp) => {
+                  const isPresent = exp.years.includes('Present');
+                  return (
+                    <li class="py-2 first:pt-0 last:pb-0" style="border-color: var(--rule);">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <p class="m-0 min-w-0 glance-text" style="color: var(--ink-primary);">{exp.role}</p>
+                        <span
+                          class={`shrink-0 text-[0.65rem] font-mono-data ${isPresent ? 'accent-green-text' : ''}`}
+                          style={isPresent ? undefined : 'color: var(--ink-muted);'}
+                        >
+                          {exp.years}
+                        </span>
+                      </div>
+                      <p class="m-0 text-[0.68rem] leading-[1.35]" style="color: var(--ink-muted);">{exp.organization}</p>
+                    </li>
+                  );
+                })}
                 <li class="py-2 last:pb-0" style="border-color: var(--rule);">
                   <p class="m-0 glance-text" style="color: var(--ink-primary);">AI Research Fellow</p>
                   <p class="m-0 text-[0.68rem] leading-[1.35]" style="color: var(--ink-muted);">{fellowshipLine}</p>

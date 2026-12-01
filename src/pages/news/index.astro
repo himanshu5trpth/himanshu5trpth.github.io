@@ -23,20 +23,22 @@ function extractDomain(url: string): string {
   canonicalPath="/news/"
 >
   <div class="space-y-10 sm:space-y-12">
-    <header class="floating-card apple-liquid-glass space-y-4">
-      <h1 class="m-0">Updates</h1>
-      <div class="flex flex-col gap-4">
-        <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
-          One of the aspects of academia I enjoy is exchanging ideas with researchers from different disciplines.
-          Conferences and academic discussions often introduce me to perspectives that influence how I approach my own
-          research.
-        </p>
-        <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
-          Here, I share recent developments in my work, conference participation, invited talks, and other academic
-          engagements.
-        </p>
-      </div>
-    </header>
+    <div class="min-h-[calc(100dvh-9.25rem)] md:min-h-[calc(100dvh-7.5rem)] flex items-center">
+      <header class="floating-card apple-liquid-glass w-full space-y-4">
+        <h1 class="m-0">Updates</h1>
+        <div class="flex flex-col gap-4">
+          <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+            One of the aspects of academia I enjoy is exchanging ideas with researchers from different disciplines.
+            Conferences and academic discussions often introduce me to perspectives that influence how I approach my own
+            research.
+          </p>
+          <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+            Here, I share recent developments in my work, conference participation, invited talks, and other academic
+            engagements.
+          </p>
+        </div>
+      </header>
+    </div>
 
     <section class="floating-card" aria-label="Chronological updates">
       <ol class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
