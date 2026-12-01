@@ -413,7 +413,7 @@ function formatStartLabel(sec: number): string {
           class="flex w-full overflow-hidden rounded-xl border"
           style="border-color: var(--rule); min-height: 44px;"
           role="img"
-          aria-label="Assessment breakdown: 35% Problem Sets, 30% Capstone Project, 15% Midterm Exam, 10% In-Class Diagnostics, 10% Peer Review and Critique"
+          aria-label={`Assessment breakdown: ${ASSESSMENT_PLAN.map((a) => `${a.weight}% ${a.component}`).join(', ')}`}
         >
           {ASSESSMENT_PLAN.map((item) => (
             <div

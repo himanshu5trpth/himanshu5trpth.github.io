@@ -279,11 +279,41 @@ export const COURSE_WEEKS: CourseWeekRow[] = [
 ];
 
 export const ASSESSMENT_PLAN: AssessmentRow[] = [
-  { component: 'Four hands-on labs', weight: 35, purpose: 'Implement algorithms and compare results; short written reasoning', outcomes: 'LO1–LO3', color: 'blue' },
-  { component: 'Capstone', weight: 30, purpose: 'Problem proposal, checkpoint, reproducible report and presentation', outcomes: 'LO2–LO4', color: 'green' },
-  { component: 'Individual midterm / checkpoints', weight: 15, purpose: 'Assess mathematics, learning theory and independent understanding', outcomes: 'LO1, LO3', color: 'terracotta' },
-  { component: 'In-class work & exit tickets', weight: 10, purpose: 'Retrieval practice and identification of misconceptions; completion-based where appropriate', outcomes: 'LO1–LO4', color: 'teal' },
-  { component: 'Peer review', weight: 10, purpose: 'Evaluate approaches using a rubric and explain feedback; assess quality of feedback, not popularity', outcomes: 'LO3, LO4', color: 'neutral' },
+  {
+    component: 'Comparative hands-on labs',
+    weight: 30,
+    purpose: 'Implement core algorithms from scratch, compare multiple candidate methods, and justify choices with held-out evidence',
+    outcomes: 'LO1–LO3',
+    color: 'blue',
+  },
+  {
+    component: 'Interdisciplinary capstone & defense',
+    weight: 30,
+    purpose: 'Formulate a multi-subject problem, run reproducible experiments, report limitations, and complete an individual defense',
+    outcomes: 'LO2–LO4',
+    color: 'green',
+  },
+  {
+    component: 'Project revision & failure analysis',
+    weight: 15,
+    purpose: 'Revisit an earlier project or baseline, diagnose where prior assumptions fail, and document measurable improvements',
+    outcomes: 'LO1–LO4',
+    color: 'terracotta',
+  },
+  {
+    component: 'In-class tracing & reflections',
+    weight: 15,
+    purpose: 'Opening predictions, guided note exercises, and closing minute papers used to diagnose misconceptions early',
+    outcomes: 'LO1–LO4',
+    color: 'teal',
+  },
+  {
+    component: 'Peer critique & alternative review',
+    weight: 10,
+    purpose: 'Evaluate classmates’ approaches against a rubric and explain when an alternative method is stronger',
+    outcomes: 'LO3, LO4',
+    color: 'lavender',
+  },
 ];
 
 export const SIGNATURE_ASSIGNMENTS: SignatureAssignment[] = [
