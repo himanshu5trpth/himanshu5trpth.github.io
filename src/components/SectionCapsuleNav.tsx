@@ -26,10 +26,7 @@ interface CapsuleItem {
 const CAPSULE_SECTIONS: Record<Exclude<CapsuleRouteKey, 'updates' | 'other'>, CapsuleItem[]> = {
   home: [
     { id: 'home-about', label: 'About Me', fullTitle: 'About Me', icon: 'about' },
-    { id: 'home-kg', label: 'Knowledge Graph', fullTitle: 'Research Knowledge Graph', icon: 'graph' },
-    { id: 'patents-education', label: 'Edu & Patents', fullTitle: 'Education & Patents', icon: 'patentsEdu' },
-    { id: 'home-pubs', label: 'Publications', fullTitle: 'Selected Publications', icon: 'papers' },
-    { id: 'home-updates', label: 'Updates', fullTitle: 'Updates', icon: 'updates' },
+    { id: 'home-glance', label: 'At a Glance', fullTitle: 'At a Glance', icon: 'graph' },
   ],
   research: [
     { id: 'research-kg', label: 'Knowledge Graph', fullTitle: 'Research Knowledge Graph', icon: 'graph' },

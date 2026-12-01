@@ -18,6 +18,7 @@ interface Props {
   ontology?: OntologyData;
   sampleQueries?: string[];
   sampleEntities?: string[];
+  compactTeaserOnly?: boolean;
 }
 
 const MYCIN_ARCHIVE_URL = 'https://www.shortliffe.net/Buchanan-Shortliffe-1984/MYCIN%20Book.htm';
@@ -152,7 +153,13 @@ function computeFitCameraZ(width: number, height: number, fovDeg = 40, sphereRad
 const INITIAL_YAW = 0.4;
 const INITIAL_PITCH = 0.16;
 
-export default function ResearchOntologySphere({ graph, ontology, sampleQueries, sampleEntities }: Props) {
+export default function ResearchOntologySphere({
+  graph,
+  ontology,
+  sampleQueries,
+  sampleEntities,
+  compactTeaserOnly = false,
+}: Props) {
   const activeSampleQueries =
     sampleQueries && sampleQueries.length > 0 ? sampleQueries : [...EXAMPLE_IDEAS];
   const activeSampleEntities =
@@ -1001,7 +1008,7 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
       const entry = entries[0];
       if (!entry) return;
       const w = Math.max(240, Math.floor(entry.contentRect.width));
-      const h = Math.max(300, Math.floor(entry.contentRect.height));
+      const h = Math.max(200, Math.floor(entry.contentRect.height));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -2148,79 +2155,83 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
       </SphereErrorBoundary>
 
       {/* Bottom-left Camera Zoom & Fly-Inside Controls */}
-      <div
-        className="absolute bottom-3 left-3 z-10 flex items-center gap-1 px-1.5 py-1 rounded-full border font-mono-data text-[11px] backdrop-blur-md"
-        style={{ backgroundColor: 'var(--glass-bg-elevated)', borderColor: 'var(--glass-border)' }}
-      >
-        <button
-          type="button"
-          onClick={() => adjustZoom(0.76)}
-          data-kg-zoom-in="true"
-          title="Zoom in"
-          className="px-2 py-0.5 border-0 bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer font-semibold"
-          style={{ color: 'var(--ink-primary)' }}
+      {(!compactTeaserOnly || isExpanded) && (
+        <div
+          className="absolute bottom-3 left-3 z-10 flex items-center gap-1 px-1.5 py-1 rounded-full border font-mono-data text-[11px] backdrop-blur-md"
+          style={{ backgroundColor: 'var(--glass-bg-elevated)', borderColor: 'var(--glass-border)' }}
         >
-          +
-        </button>
-        <button
-          type="button"
-          onClick={() => adjustZoom(1.28)}
-          data-kg-zoom-out="true"
-          title="Zoom out"
-          className="px-2 py-0.5 border-0 bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer font-semibold"
-          style={{ color: 'var(--ink-primary)' }}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          onClick={flyInsideSphere}
-          data-kg-zoom-inside="true"
-          title="Fly inside the 3D sphere"
-          className="px-2 py-0.5 border-l bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer"
-          style={{ borderColor: 'var(--rule)', color: 'var(--accent-blue)' }}
-        >
-          Inside
-        </button>
-        <button
-          type="button"
-          onClick={fitSphereToScreen}
-          data-kg-zoom-fit="true"
-          title="Fit whole graph to viewport"
-          className="px-2 py-0.5 border-l bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer"
-          style={{ borderColor: 'var(--rule)', color: 'var(--ink-secondary)' }}
-        >
-          Fit
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => adjustZoom(0.76)}
+            data-kg-zoom-in="true"
+            title="Zoom in"
+            className="px-2 py-0.5 border-0 bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer font-semibold"
+            style={{ color: 'var(--ink-primary)' }}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={() => adjustZoom(1.28)}
+            data-kg-zoom-out="true"
+            title="Zoom out"
+            className="px-2 py-0.5 border-0 bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer font-semibold"
+            style={{ color: 'var(--ink-primary)' }}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={flyInsideSphere}
+            data-kg-zoom-inside="true"
+            title="Fly inside the 3D sphere"
+            className="px-2 py-0.5 border-l bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer"
+            style={{ borderColor: 'var(--rule)', color: 'var(--accent-blue)' }}
+          >
+            Inside
+          </button>
+          <button
+            type="button"
+            onClick={fitSphereToScreen}
+            data-kg-zoom-fit="true"
+            title="Fit whole graph to viewport"
+            className="px-2 py-0.5 border-l bg-transparent hover:bg-[var(--bg-subtle)] cursor-pointer"
+            style={{ borderColor: 'var(--rule)', color: 'var(--ink-secondary)' }}
+          >
+            Fit
+          </button>
+        </div>
+      )}
 
       {/* Bottom-right concise legend */}
-      <div
-        className="pointer-events-none absolute bottom-3 right-3 hidden sm:flex flex-wrap items-center gap-3 px-3 py-1 rounded-full border text-[10.5px] font-mono-data backdrop-blur-md"
-        style={{
-          backgroundColor: 'var(--glass-bg-elevated)',
-          borderColor: 'var(--glass-border)',
-          color: 'var(--ink-muted)',
-        }}
-      >
-        <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-teal)' }} />
-          incoming
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-terracotta)' }} />
-          {pathResult?.found
-            ? 'shortest path'
-            : analysis && activeIdx === null
-              ? 'query-induced subgraph'
-              : 'outgoing'}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-blue)' }} />
-          2-hop walk
-        </span>
-        <span>{isExpanded ? 'Drag orbit · Wheel zoom' : 'Drag orbit · Ctrl+Wheel zoom'}</span>
-      </div>
+      {(!compactTeaserOnly || isExpanded) && (
+        <div
+          className="pointer-events-none absolute bottom-3 right-3 hidden sm:flex flex-wrap items-center gap-3 px-3 py-1 rounded-full border text-[10.5px] font-mono-data backdrop-blur-md"
+          style={{
+            backgroundColor: 'var(--glass-bg-elevated)',
+            borderColor: 'var(--glass-border)',
+            color: 'var(--ink-muted)',
+          }}
+        >
+          <span className="inline-flex items-center gap-1">
+            <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-teal)' }} />
+            incoming
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-terracotta)' }} />
+            {pathResult?.found
+              ? 'shortest path'
+              : analysis && activeIdx === null
+                ? 'query-induced subgraph'
+                : 'outgoing'}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="inline-block h-1.5 w-3" style={{ backgroundColor: 'var(--accent-blue)' }} />
+            2-hop walk
+          </span>
+          <span>{isExpanded ? 'Drag orbit · Wheel zoom' : 'Drag orbit · Ctrl+Wheel zoom'}</span>
+        </div>
+      )}
     </div>
   );
 
@@ -2446,6 +2457,51 @@ export default function ResearchOntologySphere({ graph, ontology, sampleQueries,
           document.body
         )
       : null;
+
+  if (compactTeaserOnly) {
+    return (
+      <>
+        <div
+          ref={shellRef}
+          className="kg-sphere-shell relative flex-1 h-full min-h-[185px] rounded-2xl overflow-hidden border shadow-sm"
+          style={{ borderColor: 'var(--glass-border)', backgroundColor: isDark ? 'var(--bg-page)' : '#FFFFFF' }}
+        >
+          <button
+            type="button"
+            onClick={() => setIsExpanded(true)}
+            data-expand-kg="true"
+            className="quiet-control text-xs absolute top-3 right-3 z-20 backdrop-blur-md"
+            style={{
+              minHeight: '32px',
+              backgroundColor: 'var(--glass-bg-elevated)',
+              borderColor: 'var(--glass-border)',
+              color: 'var(--accent-blue)',
+              boxShadow: 'var(--glass-highlight), 0 4px 12px var(--shadow-elevated)',
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+            Expand View
+          </button>
+          {!isExpanded && renderCanvasStage('h-full min-h-[185px]')}
+        </div>
+        {expandedModal}
+      </>
+    );
+  }
 
   return (
     <>

@@ -400,7 +400,7 @@ export default function PageFlowChoreography({ routeKey, authorName }: Props) {
         <button
           type="button"
           onClick={() => navigateSmoothly(next, 'down')}
-          className="w-full text-left floating-card cursor-pointer transition-all duration-200 group"
+          className="w-full text-left floating-card apple-liquid-glass cursor-pointer transition-all duration-200 group"
           style={{
             borderColor: downFriction > 0.05 ? 'var(--accent-terracotta)' : 'var(--rule-strong)',
             transform: `translateY(${pullY}px)`,

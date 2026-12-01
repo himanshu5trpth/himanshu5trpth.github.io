@@ -1508,8 +1508,8 @@ async function buildWorkbook(outPath) {
   const PATENTS_ROWS = [
     { title: 'Selfie mask smart ATM vending machine', number: '202111013793', status: 'Granted', visible: true },
     { title: 'Smart Nutrient Tracking Casserole', number: '202111041327', status: 'Granted', visible: true },
-    { title: 'Aspect category sentiment analysis based on Machine Learning', number: '202111006899', status: 'Application', visible: true },
-    { title: 'Smart cuisine selection via sentiment analysis using machine learning techniques', number: '202111006900', status: 'Application', visible: true },
+    { title: 'Aspect category sentiment analysis based on Machine Learning', number: '202111006899', status: 'Published', visible: true },
+    { title: 'Smart cuisine selection via sentiment analysis using machine learning techniques', number: '202111006900', status: 'Published', visible: true },
   ];
 
   const TEACHING_ROWS = [

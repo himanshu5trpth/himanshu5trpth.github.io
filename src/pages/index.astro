@@ -1,29 +1,44 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PaperCard from '@/components/PaperCard.astro';
 import ResearchOntologySphere from '@/components/ResearchOntologySphere';
-import { EDUCATION, FEATURED_TALK, PATENTS, SITE } from '@/data/site';
-import {
-  buildProfilePageJsonLd,
-  formatReadableDate,
-  getProfileData,
-} from '@/lib/content';
+import { EDUCATION, INTERNSHIPS, PATENTS, SITE, WORK_EXPERIENCE } from '@/data/site';
+import { buildProfilePageJsonLd, getProfileData } from '@/lib/content';
 
 const profile = getProfileData();
-const spotlightPapers = profile.selected.slice(0, 4);
-const latestUpdates = profile.news.slice(0, 4);
+const fivePapers = [
+  ...profile.selected,
+  ...profile.scholar.filter((p) => !p.selected),
+].slice(0, 5);
 const totalWorks = profile.scholar.length;
 const metrics = profile.metrics ?? SITE.scholarMetrics;
 const patents = profile.patents && profile.patents.length > 0 ? profile.patents : PATENTS;
 
-function getHost(url: string): string {
-  if (!url) return '';
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
+// Compact year ranges for the glance tiles ("Aug 2025 – Present" -> "2025 – Present")
+function yearRange(period: string): string {
+  const years = period.match(/\d{4}/g) ?? [];
+  if (years.length === 0) return period;
+  if (/present/i.test(period)) return `${years[0]} – Present`;
+  return years.length > 1 && years[0] !== years[years.length - 1]
+    ? `${years[0]} – ${years[years.length - 1]}`
+    : years[0];
 }
+
+const glanceEducation = EDUCATION.map((ed) => ({
+  degree: ed.degree,
+  institution: ed.institution.replace(' (Dr. A.P.J. Abdul Kalam Technical University)', ' (AKTU)'),
+  years: yearRange(ed.period),
+}));
+
+const glanceWork = WORK_EXPERIENCE.map((exp) => ({
+  role: exp.role.replace('Graduate Research Assistant & Graduate Teaching Assistant', 'Graduate Research & Teaching Assistant'),
+  organization: exp.organization,
+  years: yearRange(exp.period),
+}));
+
+const fellowshipLine = INTERNSHIPS.map((i) => {
+  const org = i.organization.startsWith('Centre for Development') ? 'C-DAC' : i.organization.includes('DRDO') ? 'DRDO' : i.organization;
+  return `${org} (${yearRange(i.period)})`;
+}).join(' · ');
 ---
 
 <BaseLayout
@@ -33,268 +48,238 @@ function getHost(url: string): string {
   ogType="profile"
   jsonLd={buildProfilePageJsonLd()}
 >
-  <div class="space-y-14 sm:space-y-16">
-    <!-- Card 1: Academic Profile Header (About Me) -->
+  <div class="space-y-12 sm:space-y-16">
+    <!-- Card 1: Full-Viewport Academic Profile Header (About Me) -->
     <section
       id="home-about"
       aria-labelledby="profile-name"
-      class="floating-card grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start scroll-mt-28"
+      class="floating-card apple-liquid-glass min-h-[calc(100dvh-9.25rem)] md:min-h-[calc(100dvh-6.75rem)] flex items-center scroll-mt-28"
     >
-      <div class="order-2 md:order-1 md:col-span-8 space-y-4">
-        <div class="space-y-1.5">
-          <h1 id="profile-name" class="m-0">{SITE.name}</h1>
-          <p class="m-0 text-[0.98rem] font-subheading" style="color: var(--ink-secondary);">
-            {SITE.role} · {SITE.labName}, {SITE.department}, {SITE.institution}
-          </p>
-          <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
-            {SITE.location} · CV available upon request
-          </p>
-        </div>
-
-        <p class="m-0 text-[1rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
-          {SITE.introParagraph}
-        </p>
-
-        <p class="m-0 pt-0.5 text-sm font-ui leading-relaxed no-print" style="color: var(--ink-muted);">
-          <a href={`mailto:${SITE.email}`} class="text-link">Send Email</a>
-          {
-            SITE.profiles.map((p) => (
-              <>
-                <span class="mx-2" aria-hidden="true">/</span>
-                <a href={p.href} target="_blank" rel="noopener noreferrer" class="text-link">
-                  {p.label}
-                </a>
-              </>
-            ))
-          }
-        </p>
-      </div>
-
-      <figure class="order-1 md:order-2 md:col-span-4 mx-auto md:mx-0 w-full max-w-[235px] md:max-w-none space-y-2">
-        <picture>
-          <source srcset={SITE.portraitWebp} type="image/webp" />
-          <img
-            src={SITE.portraitJpg}
-            alt={`${SITE.name} presenting agentic clinical AI architecture research`}
-            width="800"
-            height="1000"
-            fetchpriority="high"
-            decoding="async"
-            class="block w-full aspect-[4/5] rounded-2xl border object-cover object-top shadow-sm"
-            style="border-color: var(--rule); background-color: var(--bg-subtle);"
-          />
-        </picture>
-        <figcaption class="text-xs font-ui leading-snug" style="color: var(--ink-muted);">
-          {SITE.portraitCaption}
-        </figcaption>
-      </figure>
-    </section>
-
-    <!-- Card 2: Full-Width Dense 3D Research Knowledge Graph (separated by open space so background nodes show clearly) -->
-    <section id="home-kg" aria-labelledby="kg-heading" class="floating-card space-y-4 scroll-mt-28">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">01</span>
-          <h2 id="kg-heading" class="m-0">Research Knowledge Graph</h2>
-        </div>
-        <a href="/research/" class="text-link text-sm font-ui">Research areas</a>
-      </div>
-      <p class="m-0 text-[0.97rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
-        A directed heterogeneous knowledge graph connecting publications, domain models, methods, datasets, empirical
-        findings, limitations, and collaborators across my corpus. Search entities, hover or click nodes to inspect
-        provenance, incoming and outgoing edges, and 2-hop directed walks, or evaluate any research idea directly
-        against the graph using hybrid lexical–semantic cosine similarity, Personalized PageRank, certainty-factor
-        evidence propagation, and Mamdani fuzzy inference.
-      </p>
-      <ResearchOntologySphere
-        client:visible
-        graph={profile.knowledgeGraph}
-        ontology={profile.ontology}
-        sampleQueries={profile.metrics?.sampleQueries}
-        sampleEntities={profile.metrics?.sampleEntities}
-      />
-    </section>
-
-    <!-- Card 3: Education & Patents (Education left, Patents right) -->
-    <section id="patents-education" aria-labelledby="patents-edu-heading" class="floating-card space-y-6 scroll-mt-28">
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
-        <div class="md:col-span-6 space-y-3">
-          <div class="flex items-baseline gap-2.5">
-            <span class="micro-index micro-index-green">02</span>
-            <h2 id="patents-edu-heading" class="m-0">Education</h2>
+      <div class="w-full grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center">
+        <div class="order-2 md:order-1 md:col-span-8 space-y-4">
+          <div class="space-y-1.5">
+            <h1 id="profile-name" class="m-0">{SITE.name}</h1>
+            <p class="m-0 text-[0.98rem] font-subheading" style="color: var(--ink-secondary);">
+              {SITE.role} · {SITE.labName}, {SITE.department}, {SITE.institution}
+            </p>
+            <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
+              {SITE.location} · CV available upon request
+            </p>
           </div>
-          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+
+          <div class="space-y-3">
+            <p class="m-0 text-[0.98rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+              I am a Ph.D. student in Computer Science at The University of Alabama, affiliated with the PATENT Lab and
+              the BRAINS Lab. My research focuses on preventing failures in language models and multi-agent systems
+              within high-stakes clinical workflows through inference-time representation control, neuro-symbolic
+              reasoning, and policy-governed agent architectures.
+            </p>
+            <p class="m-0 text-[0.98rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+              Over the years, my work has ranged from developing algorithms for underwater image restoration to building
+              intelligent systems for clinical decision-making. I enjoy working on problems that require me to learn
+              something outside my field.
+            </p>
+            <p class="m-0 text-[0.98rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
+              Outside research, I enjoy getting my hands on new technologies or gadgets and finding ways to do things
+              they weren&apos;t necessarily designed for.
+            </p>
+          </div>
+
+          <p class="m-0 pt-0.5 text-sm font-ui leading-relaxed no-print" style="color: var(--ink-muted);">
+            <a href={`mailto:${SITE.email}`} class="text-link">Send Email</a>
             {
-              EDUCATION.map((ed) => (
-                <li class="py-3 first:pt-0 space-y-0.5" style="border-color: var(--rule);">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-                      {ed.degree}
-                    </p>
-                    <span class="text-xs font-mono-data accent-green-text font-medium">
-                      {ed.period}
-                    </span>
-                  </div>
-                  <p class="m-0 text-sm" style="color: var(--ink-secondary);">{ed.institution}</p>
-                  <p class="m-0 text-[0.9rem] prose-justified" style="color: var(--ink-muted);">{ed.detail}</p>
-                </li>
+              SITE.profiles.map((p) => (
+                <>
+                  <span class="mx-2" aria-hidden="true">/</span>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer" class="text-link">
+                    {p.label}
+                  </a>
+                </>
               ))
             }
-          </ul>
+          </p>
         </div>
 
-        <div class="md:col-span-6 space-y-3">
-          <div class="flex items-baseline justify-between gap-2">
-            <div class="flex items-baseline gap-2.5">
-              <span class="micro-index">03</span>
-              <h2 class="m-0">Patents</h2>
-            </div>
-            <a href="/publications/?tab=patents" class="text-link text-xs font-ui">View tab</a>
-          </div>
-          <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-            {
-              patents.map((pat) => (
-                <li class="py-3 first:pt-0 space-y-0.5" style="border-color: var(--rule);">
-                  <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-                    {pat.title}
-                  </p>
-                  <p class="m-0 text-xs font-mono-data" style="color: var(--ink-muted);">
-                    No. {pat.number} · {pat.status}
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+        <figure class="order-1 md:order-2 md:col-span-4 mx-auto md:mx-0 w-full max-w-[235px] md:max-w-none space-y-2">
+          <picture>
+            <source srcset={SITE.portraitWebp} type="image/webp" />
+            <img
+              src={SITE.portraitJpg}
+              alt={`${SITE.name} presenting agentic clinical AI architecture research`}
+              width="800"
+              height="1000"
+              fetchpriority="high"
+              decoding="async"
+              class="block w-full aspect-[4/5] rounded-2xl border object-cover object-top shadow-sm"
+              style="border-color: var(--rule); background-color: var(--bg-subtle);"
+            />
+          </picture>
+          <figcaption class="text-xs font-ui leading-snug" style="color: var(--ink-muted);">
+            {SITE.portraitCaption}
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- Card 4: Selected Publications + Centered Paper Citation Box -->
-    <section id="home-pubs" aria-labelledby="selected-pubs-heading" class="floating-card space-y-5 scroll-mt-28">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index micro-index-green">04</span>
-          <h2 id="selected-pubs-heading" class="m-0">Selected Publications</h2>
-        </div>
-        <a href="/publications/" class="text-link text-sm font-ui">All {totalWorks} publications</a>
-      </div>
-
-      <!-- Centered Paper Citations Summary (scoped to publications only) -->
-      <div class="flex justify-center">
-        <div
-          aria-label="Publication citation summary"
-          class="w-full max-w-lg rounded-2xl overflow-hidden border grid grid-cols-3 divide-x font-ui text-center"
-          style="border-color: var(--rule-strong); background-color: var(--bg-subtle);"
-        >
-          <div class="px-4 py-3" style="border-color: var(--rule);">
-            <p class="m-0 text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">Citations</p>
-            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--accent-blue);">
-              {metrics.citations}
-            </p>
-          </div>
-          <div class="px-4 py-3" style="border-color: var(--rule);">
-            <p class="m-0 text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">h-index</p>
-            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--accent-green);">
-              {metrics.hIndex}
-            </p>
-          </div>
-          <div class="px-4 py-3" style="border-color: var(--rule);">
-            <p class="m-0 text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">Papers</p>
-            <p class="m-0 mt-0.5 text-2xl font-mono-data font-semibold" style="color: var(--accent-terracotta);">
-              <a href="/publications/" class="no-underline hover:underline" style="color: inherit;">
-                {totalWorks}
-              </a>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="divide-y" style="border-color: var(--rule);">
-        {spotlightPapers.map((paper) => <PaperCard paper={paper} />)}
-      </div>
-    </section>
-
-    <!-- Card 5: Recent Updates -->
-    <section id="home-updates" aria-labelledby="updates-heading" class="floating-card space-y-4 scroll-mt-28">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">05</span>
-          <h2 id="updates-heading" class="m-0">Updates</h2>
-        </div>
-        <a href="/news/" class="text-link text-sm font-ui">All updates</a>
-      </div>
-      <ol class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
-        {
-          latestUpdates.map((item) => {
-            const imgSrc = item.image_path
-              ? item.image_path.startsWith('/')
-                ? item.image_path
-                : `/${item.image_path}`
-              : item.external_url.includes('MC7jiLmDzu0')
-                ? FEATURED_TALK.thumbnailUrl
-                : '';
-            const previewUrl = item.linkedin_url || item.external_url;
-            const previewHost = getHost(previewUrl);
-            return (
-              <li class="py-4 first:pt-0 grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-start" style="border-color: var(--rule);">
-                <time
-                  datetime={item.date}
-                  class="sm:col-span-2 text-xs font-mono-data pt-0.5"
-                  style="color: var(--ink-muted);"
+    <!-- Section 2: At a Glance (sized to fit cleanly below top capsule in one desktop screen) -->
+    <section id="home-glance" aria-label="At a Glance" class="scroll-mt-[110px]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Left: unified Research + Knowledge Graph L-tile with Patents in the notch -->
+        <div class="lg:col-span-8 flex flex-col">
+          <!-- Top of Unified L-Tile: 01 Research (landscape) + Legend + See all 25 + 5 Compact Papers -->
+          <article
+            id="home-pubs"
+            aria-labelledby="selected-pubs-heading"
+            class="floating-card l-tile-top !px-5 !pt-3 !pb-3 relative space-y-2"
+          >
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+              <div class="flex items-baseline gap-2 shrink-0">
+                <span class="micro-index micro-index-green">01</span>
+                <h2 id="selected-pubs-heading" class="m-0 text-lg whitespace-nowrap">Research</h2>
+              </div>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 no-print">
+                <div
+                  aria-label="Publication citation summary"
+                  class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border text-[10.5px] font-mono-data whitespace-nowrap"
+                  style="border-color: var(--glass-border); background-color: var(--bg-subtle);"
                 >
-                  {formatReadableDate(item.date)}
-                </time>
-
-                <div class="sm:col-span-10 space-y-2">
-                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-start">
-                    <div class={imgSrc ? 'sm:col-span-9 space-y-1' : 'sm:col-span-12 space-y-1'}>
-                      <p class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
-                        {item.title}
-                      </p>
-                      <p class="m-0 text-[0.94rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
-                        {item.summary}
-                      </p>
-                      {(item.relatedPaper || previewUrl) && (
-                        <p class="m-0 pt-0.5 text-xs font-ui flex flex-wrap items-center gap-x-4 gap-y-1 no-print">
-                          {item.relatedPaper && (
-                            <a href={`/publications/${item.relatedPaper.slug}/`} class="action-link text-xs">
-                              Paper details
-                            </a>
-                          )}
-                          {item.external_url && (
-                            <a href={item.external_url} target="_blank" rel="noopener noreferrer" class="action-link text-xs">
-                              {item.link_label || previewHost}
-                            </a>
-                          )}
-                          {item.linkedin_url && (
-                            <a href={item.linkedin_url} target="_blank" rel="noopener noreferrer" class="action-link text-xs">
-                              LinkedIn post
-                            </a>
-                          )}
-                        </p>
-                      )}
-                    </div>
-
-                    {imgSrc && (
-                      <div class="sm:col-span-3">
-                        <img
-                          src={imgSrc}
-                          alt={item.image_alt || item.title}
-                          loading="lazy"
-                          decoding="async"
-                          class="w-full aspect-video rounded-xl border object-cover object-top"
-                          style="border-color: var(--rule); background-color: var(--bg-subtle);"
-                        />
-                      </div>
-                    )}
-                  </div>
+                  <span><span style="color: var(--ink-muted);">Citations</span> <span style="color: var(--accent-blue);">{metrics.citations}</span></span>
+                  <span aria-hidden="true" style="color: var(--rule-strong);">·</span>
+                  <span><span style="color: var(--ink-muted);">h-index</span> <span style="color: var(--accent-green);">{metrics.hIndex}</span></span>
+                  <span aria-hidden="true" style="color: var(--rule-strong);">·</span>
+                  <span><span style="color: var(--ink-muted);">Papers</span> <span style="color: var(--accent-terracotta);">{totalWorks}</span></span>
                 </div>
-              </li>
-            );
-          })
-        }
-      </ol>
-    </section>
+                <a href="/publications/" class="quiet-control text-[11px] whitespace-nowrap" style="min-height: 24px; padding: 0.05rem 0.55rem;">
+                  See all {totalWorks}
+                </a>
+              </div>
+            </div>
 
+            <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+              {fivePapers.map((paper) => (
+                <li class="py-1.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4" style="border-color: var(--rule);">
+                  <a
+                    href={`/publications/${paper.slug}/`}
+                    class="min-w-0 glance-text no-underline hover:underline underline-offset-3"
+                    style="color: var(--ink-primary);"
+                  >
+                    {paper.title}
+                  </a>
+                  <span class="shrink-0 text-[10px] font-mono-data" style="color: var(--ink-muted);">{paper.year}</span>
+                </li>
+              ))}
+            </ul>
+            <span
+              aria-hidden="true"
+              class="hidden md:block pointer-events-none absolute bottom-0 right-[22px] h-px w-[calc(58.333%-38px)]"
+              style="background-color: var(--glass-border);"
+            />
+          </article>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-0 items-stretch flex-1 mt-4 md:mt-0">
+            <article id="home-kg" aria-label="Research Knowledge Graph" class="md:col-span-5 floating-card l-tile-bottom !p-3 flex flex-col">
+              <ResearchOntologySphere
+                client:visible
+                graph={profile.knowledgeGraph}
+                ontology={profile.ontology}
+                sampleQueries={profile.metrics?.sampleQueries}
+                sampleEntities={profile.metrics?.sampleEntities}
+                compactTeaserOnly={true}
+              />
+            </article>
+
+            <div class="md:col-span-7 md:pl-4 md:pt-3 flex">
+              <article aria-labelledby="patents-heading" class="floating-card !px-4 !py-3 space-y-1.5 w-full flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-baseline gap-2">
+                      <span class="micro-index micro-index-green">02</span>
+                      <h2 id="patents-heading" class="m-0 text-base">Patents</h2>
+                    </div>
+                    <a href="/publications/?tab=patents" class="quiet-control text-[11px] no-print" style="min-height: 24px; padding: 0.05rem 0.55rem;">
+                      Show all patents
+                    </a>
+                  </div>
+                  <ul class="list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+                    {patents.map((pat) => (
+                      <li class="py-1.5 first:pt-0 last:pb-0" style="border-color: var(--rule);">
+                        <span class="glance-text" style="color: var(--ink-primary);">{pat.title}</span>
+                        <span class="ml-1.5 text-[9.5px] font-mono-data whitespace-nowrap" style="color: var(--ink-muted);">{pat.status}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: portrait Education & Work Experience -->
+        <aside
+          id="patents-education"
+          aria-labelledby="edu-work-heading"
+          class="lg:col-span-4 floating-card !px-4 !py-4 flex flex-col justify-between gap-4 scroll-mt-[110px]"
+        >
+          <div class="flex-1 flex flex-col justify-between gap-4">
+            <div class="flex-1 flex flex-col justify-between space-y-2">
+              <div class="flex items-baseline gap-2">
+                <span class="micro-index">03</span>
+                <h2 id="edu-work-heading" class="m-0 text-base">Education</h2>
+              </div>
+              <ul class="flex-1 flex flex-col justify-between list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+                {glanceEducation.map((ed) => (
+                  <li class="py-2 first:pt-0 last:pb-0" style="border-color: var(--rule);">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <p class="m-0 min-w-0 glance-text" style="color: var(--ink-primary);">{ed.degree}</p>
+                      <span class="shrink-0 text-[9.5px] font-mono-data accent-green-text">{ed.years}</span>
+                    </div>
+                    <p class="m-0 text-[10px] leading-[1.3]" style="color: var(--ink-muted);">{ed.institution}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="flex-1 flex flex-col justify-between space-y-2 pt-3 border-t" style="border-color: var(--rule);">
+              <div class="flex items-baseline gap-2">
+                <span class="micro-index micro-index-green">04</span>
+                <h2 class="m-0 text-base">Work Experience</h2>
+              </div>
+              <ul class="flex-1 flex flex-col justify-between list-none m-0 p-0 divide-y" style="border-color: var(--rule);">
+                {glanceWork.map((exp) => (
+                  <li class="py-2 first:pt-0 last:pb-0" style="border-color: var(--rule);">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <p class="m-0 min-w-0 glance-text" style="color: var(--ink-primary);">{exp.role}</p>
+                      <span class="shrink-0 text-[9.5px] font-mono-data" style="color: var(--ink-muted);">{exp.years}</span>
+                    </div>
+                    <p class="m-0 text-[10px] leading-[1.3]" style="color: var(--ink-muted);">{exp.organization}</p>
+                  </li>
+                ))}
+                <li class="py-2 last:pb-0" style="border-color: var(--rule);">
+                  <p class="m-0 glance-text" style="color: var(--ink-primary);">AI Research Fellow</p>
+                  <p class="m-0 text-[10px] leading-[1.3]" style="color: var(--ink-muted);">{fellowshipLine}</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <a href="/experience/" class="action-link text-xs inline-flex items-center gap-1 self-start no-print group">
+            <span>View work experience</span>
+            <svg
+              class="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        </aside>
+      </div>
+    </section>
   </div>
 </BaseLayout>

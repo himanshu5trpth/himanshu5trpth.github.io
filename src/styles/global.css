@@ -11,8 +11,8 @@
   /* Crisp Light Editorial Paper Palette */
   --bg-page: #F7F8FA;
   --bg-panel: #FFFFFF;
-  --bg-card: rgba(255, 255, 255, 0.74);
-  --bg-subtle: rgba(242, 244, 247, 0.82);
+  --bg-card: rgba(255, 255, 255, 0.56);
+  --bg-subtle: rgba(242, 244, 247, 0.72);
   --bg-code: #F3F4F6;
   --bg-headband: rgba(249, 249, 248, 0.94);
   --bg-friction: rgba(255, 255, 255, 0.96);
@@ -70,8 +70,8 @@ html[data-theme="dark"] {
   /* Claude Dark Model Warm Charcoal / Espresso Palette */
   --bg-page: #1C1B19;
   --bg-panel: #242320;
-  --bg-card: rgba(36, 35, 32, 0.74);
-  --bg-subtle: rgba(45, 43, 39, 0.82);
+  --bg-card: rgba(34, 33, 30, 0.52);
+  --bg-subtle: rgba(45, 43, 39, 0.72);
   --bg-code: #181715;
   --bg-headband: rgba(28, 27, 25, 0.92);
   --bg-friction: rgba(36, 35, 32, 0.96);
@@ -161,6 +161,70 @@ body {
   backdrop-filter: blur(20px) saturate(180%);
   box-shadow: var(--glass-highlight), 0 12px 32px -8px var(--shadow-elevated), 0 1px 3px rgba(15, 23, 42, 0.04);
   transition: border-color 180ms ease, box-shadow 220ms ease, background-color 200ms ease;
+}
+
+/* Seamless unified L-tile join on md+ (top Research card + bottom-left KG foot with smooth inner fillet) */
+@media (min-width: 768px) {
+  .l-tile-top {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-width: 0 !important;
+  }
+
+  .l-tile-bottom {
+    position: relative;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-top-width: 0 !important;
+    box-shadow: 0 12px 32px -8px var(--shadow-elevated), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  .l-tile-bottom::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    background-color: var(--bg-card);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 17.5px, #000 18px);
+    mask-image: radial-gradient(circle at 100% 100%, transparent 17.5px, #000 18px);
+  }
+}
+
+/* iOS-style Liquid Glass translucent surface (lets animated background orbs blur through visibly in Light & Dark) */
+.apple-liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(232, 240, 252, 0.12) 55%,
+    rgba(255, 255, 255, 0.08) 100%
+  ) !important;
+  border: 1px solid rgba(15, 23, 42, 0.13) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(210%) !important;
+  backdrop-filter: blur(8px) saturate(210%) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    0 14px 36px -12px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-theme="dark"] .apple-liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(52, 50, 46, 0.22) 0%,
+    rgba(28, 27, 24, 0.08) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(210%) !important;
+  backdrop-filter: blur(8px) saturate(210%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 16px 40px -10px rgba(0, 0, 0, 0.48) !important;
 }
 
 @media (min-width: 768px) {
@@ -368,6 +432,14 @@ h3,
 
 .micro-index-green {
   color: var(--accent-green);
+}
+
+.glance-text {
+  font-family: var(--font-subheading);
+  font-weight: 400;
+  font-size: 0.82rem;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
 }
 
 .text-link {

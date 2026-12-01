@@ -51,16 +51,19 @@ const routeKey: RouteKey = normalizedPath.startsWith('/research')
         ? 'updates'
         : 'home';
 
-const isSubPage = routeKey !== 'home';
+const isExperiencePage = normalizedPath.startsWith('/experience');
+const isSubPage = normalizedPath !== '/';
 const isPublicationsIndex = normalizedPath === '/publications/' || normalizedPath === '/publications';
 const capsuleRouteKey: CapsuleRouteKey =
-  routeKey === 'updates'
-    ? 'updates'
-    : routeKey === 'publications'
-      ? isPublicationsIndex
-        ? 'publications'
-        : 'other'
-      : routeKey;
+  isExperiencePage
+    ? 'other'
+    : routeKey === 'updates'
+      ? 'updates'
+      : routeKey === 'publications'
+        ? isPublicationsIndex
+          ? 'publications'
+          : 'other'
+        : routeKey;
 const hasSectionCapsule = capsuleRouteKey !== 'updates' && capsuleRouteKey !== 'other';
 ---
 

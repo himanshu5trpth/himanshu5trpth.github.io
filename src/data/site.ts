@@ -129,12 +129,12 @@ export const PATENTS = [
   {
     title: 'Aspect category sentiment analysis based on Machine Learning',
     number: '202111006899',
-    status: 'Application',
+    status: 'Published',
   },
   {
     title: 'Smart cuisine selection via sentiment analysis using machine learning techniques',
     number: '202111006900',
-    status: 'Application',
+    status: 'Published',
   },
 ];
 
@@ -156,6 +156,78 @@ export const EDUCATION = [
     institution: 'Raj Kumar Goel Institute of Technology (Dr. A.P.J. Abdul Kalam Technical University)',
     period: '2018 – 2022',
     detail: 'Undergraduate research in computer vision, deep reinforcement learning, and Siamese neural networks.',
+  },
+];
+
+export interface WorkExperienceEntry {
+  role: string;
+  organization: string;
+  location: string;
+  period: string;
+  summary: string;
+  highlights: string[];
+}
+
+export const WORK_EXPERIENCE: WorkExperienceEntry[] = [
+  {
+    role: 'Graduate Research Assistant',
+    organization: 'The University of Alabama',
+    location: 'Tuscaloosa, AL, USA',
+    period: 'Aug 2025 – Present',
+    summary: 'Neuro-symbolic clinical reasoning, HIPAA-compliant agentic AI, and grounded educational systems.',
+    highlights: [
+      'Designed and implemented a neuro-symbolic pipeline for clinical sepsis bundle compliance evaluation using MedGemma, regex-based classification, and a Sugeno fuzzy inference system on MIMIC-IV patient data.',
+      'Developed a HIPAA-compliant Agentic AI framework integrating Attribute-Based Access Control (ABAC), hybrid PHI sanitization (regex + ClinicalBERT), and audit trail logging for secure healthcare AI deployment.',
+      'Built ACE-TA, an AI-powered intelligent tutoring system incorporating Retrieval-Augmented Generation (RAG), adaptive assessment, and code coaching modules for personalized CS education.',
+      'Engineered a multi-stage RAG pipeline using FAISS, BM25, and CrossEncoder reranking for high-precision retrieval in healthcare and educational AI applications.',
+    ],
+  },
+  {
+    role: 'Graduate Research Assistant & Graduate Teaching Assistant',
+    organization: 'Mississippi State University (PATENT Lab)',
+    location: 'Starkville, MS, USA',
+    period: 'Sept 2023 – Aug 2025',
+    summary: 'LLM efficiency, SecMLOps, maximum-entropy reliability modeling, and CS instruction.',
+    highlights: [
+      'Graduate Research Assistant (Aug 2024 – Aug 2025): Enhanced patient journey knowledge graphs with LLMs; systematized MITRE ATLAS mapping and guardrails for SecMLOps; and developed maximum-entropy reliability estimation for EV charging networks.',
+      'Graduate Research & Teaching Assistant (Jan 2024 – Aug 2024): Optimized local-domain LLM workflows and supported undergraduate/graduate students as GTA for Data Communication and Networking.',
+      'Student Worker (Sept 2023 – Dec 2023): Built LLM data-extraction workflows and contributed to BarkPlug (LangChain, ChromaDB, Streamlit) for university student support.',
+    ],
+  },
+  {
+    role: 'Software Engineer',
+    organization: 'Wipro',
+    location: 'Noida, India',
+    period: 'May 2022 – July 2023',
+    summary: 'Large-scale ML optimization, production data science, and generative AI engineering.',
+    highlights: [
+      'Designed and optimized AI, machine learning, and data science models to improve system performance and operational efficiency.',
+      'Solved a large-scale prediction problem over 50+ million records, achieving 91% accuracy while optimizing the pipeline to reduce RAM consumption from 2000 GB to 248 GB.',
+      'Built hands-on production workflows with generative AI technologies.',
+    ],
+  },
+];
+
+export const INTERNSHIPS: WorkExperienceEntry[] = [
+  {
+    role: 'AI Research Fellow',
+    organization: 'Centre for Development of Advanced Computing (C-DAC), Ministry of Electronics and Information Technology',
+    location: 'Noida, India',
+    period: 'Jul 2021 – Oct 2021',
+    summary: 'Semantic sentence matching with Siamese deep neural networks.',
+    highlights: [
+      'Researched and implemented the N.L.T.P. model to overcome existing semantic sentence-matching drawbacks when sentences share no common words.',
+    ],
+  },
+  {
+    role: 'AI Research Fellow',
+    organization: 'Institute for Systems Studies and Analyses (I.S.S.A.), Defence R&D Organization (DRDO), Ministry of Defence',
+    location: 'Delhi, India',
+    period: 'Aug 2020 – Oct 2020',
+    summary: 'Deep reinforcement learning & wargaming simulation.',
+    highlights: [
+      'Implemented a mathematical wargaming model simulating pilot behavior in air-to-air and air-to-ground combat environments.',
+    ],
   },
 ];
 
