@@ -1,8 +1,30 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TalkVideoFacade from '@/components/TalkVideoFacade';
-import { SITE, TEACHING_RESEARCH_IMPACT_SLUGS } from '@/data/site';
+import CourseSchedule from '@/components/teaching/CourseSchedule';
+import ClassroomTimeline from '@/components/teaching/ClassroomTimeline';
+import GradientDescentDemo from '@/components/teaching/GradientDescentDemo';
+import { TEACHING_RESEARCH_IMPACT_SLUGS } from '@/data/site';
+import {
+  ASSESSMENT_PLAN,
+  AUTOBIOGRAPHY_QAS,
+  CLASS_50_BLOCKS,
+  CLASS_75_BLOCKS,
+  COURSE_OUTCOMES,
+  COURSE_WEEKS,
+  INCLUSIVE_PRACTICES,
+  PHILOSOPHY_STATEMENTS,
+  SAMPLE_LESSON_ROWS,
+  SIGNATURE_ASSIGNMENTS,
+  TEACHING_HERO,
+  TOOLKIT_BOOKS,
+  TOOLKIT_CONFERENCES,
+  TOOLKIT_JOURNALS,
+  TOOLKIT_PEOPLE,
+  TOOLKIT_RESOURCES,
+} from '@/data/teaching-portfolio';
 import { getProfileData } from '@/lib/content';
+import '@/styles/teaching.css';
 
 const profile = getProfileData();
 const bySlug = new Map(profile.scholar.map((p) => [p.slug, p]));
@@ -27,59 +49,513 @@ function formatStartLabel(sec: number): string {
 
 <BaseLayout
   title="Teaching"
-  description="How Himanshu Tripathi teaches, recorded teaching walkthroughs, courses and workshops taught, and educational-AI research supporting classroom instruction and advising."
+  description="Himanshu Tripathi's teaching portfolio: teaching experience, philosophy, CS 483 course design, classroom practice, recorded walkthroughs, and educational research."
   canonicalPath="/teaching/"
 >
-  <div class="space-y-12 sm:space-y-14">
-    <!-- Card 1: How I Teach -->
-    <header class="floating-card apple-liquid-glass space-y-4">
-      <h1 class="m-0">Teaching</h1>
-      <p class="m-0 text-[1rem] leading-[1.76] prose-justified" style="color: var(--ink-secondary);">
-        My teaching focuses on turning complex computer science and AI systems into transparent, hands-on workflows
-        that students can inspect and test themselves. Across graduate teaching assistantships, live technical
-        workshops, and invited seminar walkthroughs, I introduce every topic through a concrete
-        failure case before presenting the formal abstraction, guiding students to trace step by step how algorithms,
-        protocols, and verification rules behave on real inputs.
-      </p>
-      <div class="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3 border-t" style="border-color: var(--rule);">
-        <div class="space-y-1">
-          <span class="micro-index">HOW I TEACH</span>
-          <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-            Trace Before Abstracting
-          </p>
-          <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-muted);">
-            Start with one concrete scenario and a visible boundary of failure so students grasp why each mechanism exists before generalizing.
-          </p>
+  <div class="teaching-page space-y-12 sm:space-y-14">
+    <!-- Hero -->
+    <header class="floating-card apple-liquid-glass space-y-5">
+      <div class="space-y-3">
+        <h1 class="m-0">Teaching</h1>
+        <div class="teaching-prose space-y-3 text-[1rem] leading-[1.76]" style="color: var(--ink-secondary);">
+          {TEACHING_HERO.paragraphs.map((p) => (
+            <p class="m-0">{p}</p>
+          ))}
         </div>
-        <div class="space-y-1">
-          <span class="micro-index">CLASSROOM &amp; LABS</span>
-          <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-            Hands-On Debugging &amp; Notebooks
-          </p>
-          <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-muted);">
-            Structure labs and workshops around runnable code, packet or model traces, and explicit rubrics rather than passive slide lectures.
-          </p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm font-ui">
+          <a href="#course-portfolio" class="text-link">Explore course portfolio ↓</a>
+          <a href="#teaching-experience" class="text-link">Teaching experience ↓</a>
         </div>
-        <div class="space-y-1">
-          <span class="micro-index">STUDENT SUPPORT</span>
-          <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
-            Research Applied to Instruction
-          </p>
-          <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-muted);">
-            Apply grounded retrieval research directly to course assistants, high-DFW student support, and prospective-student advising.
-          </p>
-        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 pt-3 sm:grid-cols-3 border-t" style="border-color: var(--rule);">
+        {TEACHING_HERO.pillars.map((pillar) => (
+          <div class="space-y-1">
+            <span class="micro-index">{pillar.kicker}</span>
+            <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+              {pillar.title}
+            </p>
+            <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-muted);">
+              {pillar.body}
+            </p>
+          </div>
+        ))}
       </div>
     </header>
 
-    <!-- Card 2: Recorded Teaching & Technical Walkthroughs (Excel-driven: entry_type = 'video') -->
-    {teachingVideos.length > 0 && (
-      <section id="teaching-demos" aria-labelledby="teaching-demos-heading" class="floating-card space-y-6 scroll-mt-28">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">01</span>
-          <h2 id="teaching-demos-heading" class="m-0">Teaching Demonstrations &amp; Recorded Walkthroughs</h2>
+    <!-- 01: Teaching experience & hands-on workshops -->
+    <section id="teaching-experience" aria-labelledby="teaching-experience-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="flex items-baseline gap-2.5">
+        <span class="micro-index">01</span>
+        <h2 id="teaching-experience-heading" class="m-0">Teaching Experience &amp; Hands-On Workshops</h2>
+      </div>
+
+      {coursesAndWorkshops.length > 0 && (
+        <div class="space-y-6 divide-y" style="border-color: var(--rule);">
+          {coursesAndWorkshops.map((item) => (
+            <article class="pt-5 first:pt-0 space-y-2" style="border-color: var(--rule);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <span class="micro-index uppercase">{item.entry_type}</span>
+                  <h3 class="m-0 font-subheading text-[1.06rem] font-semibold" style="color: var(--ink-primary);">
+                    {item.title}
+                  </h3>
+                </div>
+                {item.term_or_date && (
+                  <span class="text-xs font-mono" style="color: var(--ink-muted);">
+                    {item.term_or_date}
+                  </span>
+                )}
+              </div>
+              {(item.role || item.institution || item.venue) && (
+                <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                  {[item.role, item.institution, item.venue].filter(Boolean).join(' · ')}
+                </p>
+              )}
+              {item.summary && (
+                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                  {item.summary}
+                </p>
+              )}
+              {item.link_url && (
+                <p class="m-0 text-sm font-ui">
+                  <a href={item.link_url} target="_blank" rel="noopener noreferrer" class="text-link">
+                    {item.link_label || 'View details'} ↗
+                  </a>
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {teachingVideos.length > 0 && (
+        <p class="m-0 pt-3 border-t text-sm font-ui" style="border-color: var(--rule); color: var(--ink-muted);">
+          Recorded technical seminar walkthrough available below in{' '}
+          <a href="#teaching-demos" class="text-link">Teaching Demonstrations &amp; Recorded Walkthroughs ↓</a>
+        </p>
+      )}
+    </section>
+
+    <!-- 02: Teaching autobiography -->
+    <section id="teaching-autobiography" aria-labelledby="teaching-autobiography-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="flex items-baseline gap-2.5">
+        <span class="micro-index">02</span>
+        <h2 id="teaching-autobiography-heading" class="m-0">Teaching Autobiography</h2>
+      </div>
+
+      <div class="space-y-6 divide-y" style="border-color: var(--rule);">
+        {AUTOBIOGRAPHY_QAS.map((qa) => (
+          <article class="pt-5 first:pt-0 space-y-2" style="border-color: var(--rule);">
+            <h3 class="m-0 font-subheading text-[1.04rem] font-semibold" style="color: var(--ink-primary);">
+              {qa.question}
+            </h3>
+            <p class="m-0 teaching-prose text-sm leading-[1.75]" style="color: var(--ink-secondary);">
+              {qa.answer}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 03: Teaching toolkit -->
+    <section id="teaching-toolkit" aria-labelledby="teaching-toolkit-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="flex items-baseline gap-2.5">
+        <span class="micro-index">03</span>
+        <h2 id="teaching-toolkit-heading" class="m-0">Teaching Toolkit</h2>
+      </div>
+
+      <!-- People -->
+      <div class="space-y-3">
+        <span class="micro-index">PEOPLE I TURN TO ABOUT TEACHING</span>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {TOOLKIT_PEOPLE.map((person) => (
+            <div class="rounded-xl border p-4 space-y-1.5" style="border-color: var(--rule); background-color: var(--bg-panel);">
+              <p class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+                {person.name}
+              </p>
+              {person.affiliation && (
+                <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
+                  {person.affiliation}
+                </p>
+              )}
+              <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                {person.note}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- 2x2 grid: Journals, Conferences, Books, Resources -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 pt-2 border-t" style="border-color: var(--rule);">
+        <div class="space-y-2.5">
+          <span class="micro-index">TEACHING SCHOLARSHIP I READ</span>
+          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+            {TOOLKIT_JOURNALS.map((item) => (
+              <li>
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" class="text-link font-medium">
+                    {item.label} ↗
+                  </a>
+                ) : (
+                  <span class="font-medium" style="color: var(--ink-primary);">{item.label}</span>
+                )}
+                {item.detail && <span style="color: var(--ink-muted);"> — {item.detail}</span>}
+              </li>
+            ))}
+          </ul>
         </div>
 
+        <div class="space-y-2.5">
+          <span class="micro-index">WHERE TEACHERS MEET</span>
+          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+            {TOOLKIT_CONFERENCES.map((item) => (
+              <li>
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" class="text-link font-medium">
+                    {item.label} ↗
+                  </a>
+                ) : (
+                  <span class="font-medium" style="color: var(--ink-primary);">{item.label}</span>
+                )}
+                {item.detail && <span style="color: var(--ink-muted);"> — {item.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <span class="micro-index">ON MY SHELF</span>
+          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+            {TOOLKIT_BOOKS.map((item) => (
+              <li>
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" class="text-link font-medium">
+                    {item.label} ↗
+                  </a>
+                ) : (
+                  <span class="font-medium" style="color: var(--ink-primary);">{item.label}</span>
+                )}
+                {item.detail && <span style="color: var(--ink-muted);"> — {item.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <span class="micro-index">RESOURCES I USE</span>
+          <ul class="m-0 pl-4 space-y-2 text-sm" style="color: var(--ink-secondary);">
+            {TOOLKIT_RESOURCES.map((item) => (
+              <li>
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" class="text-link font-medium">
+                    {item.label} ↗
+                  </a>
+                ) : (
+                  <span class="font-medium" style="color: var(--ink-primary);">{item.label}</span>
+                )}
+                {item.detail && <span style="color: var(--ink-muted);"> — {item.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Preparation & mentoring -->
+      <div class="pt-3 border-t space-y-1.5" style="border-color: var(--rule);">
+        <span class="micro-index">PREPARATION &amp; MENTORING</span>
+        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          My preparation combines university TA training, workshop facilitation in applied AI, and ongoing
+          conversations with faculty mentors and peers about how to make algorithmic and mathematical reasoning
+          visible to students without losing rigor.
+        </p>
+      </div>
+    </section>
+
+    <!-- 04: Teaching philosophy -->
+    <section id="teaching-philosophy" aria-labelledby="teaching-philosophy-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="flex items-baseline gap-2.5">
+        <span class="micro-index">04</span>
+        <h2 id="teaching-philosophy-heading" class="m-0">Teaching Philosophy</h2>
+      </div>
+
+      <p class="m-0 teaching-prose text-sm leading-[1.75]" style="color: var(--ink-secondary);">
+        My teaching philosophy centers on helping students move from following recipes to evaluating assumptions,
+        comparing alternatives, and defending their own engineering decisions.
+      </p>
+
+      <div class="space-y-4 divide-y" style="border-color: var(--rule);">
+        {PHILOSOPHY_STATEMENTS.map((stmt) => (
+          <div class="pt-4 first:pt-0 grid grid-cols-1 gap-2 sm:grid-cols-12" style="border-color: var(--rule);">
+            <div class="sm:col-span-3 flex items-baseline gap-2">
+              <span class="micro-index">{stmt.index}</span>
+              <span class="font-subheading text-sm font-semibold" style="color: var(--ink-primary);">
+                {stmt.starter}
+              </span>
+            </div>
+            <p class="m-0 sm:col-span-9 text-sm leading-[1.72]" style="color: var(--ink-secondary);">
+              {stmt.body}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div class="pt-3 border-t space-y-3" style="border-color: var(--rule);">
+        <span class="micro-index">LEARNING LOOP</span>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {['1. Formulate', '2. Propose alternatives', '3. Evaluate', '4. Revise'].map((step) => (
+            <div
+              class="rounded-xl border px-3 py-2.5 text-center text-xs font-ui font-medium"
+              style="border-color: var(--rule); background-color: var(--bg-panel); color: var(--ink-primary);"
+            >
+              {step}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 05: Course portfolio (CS 483) -->
+    <section id="course-portfolio" aria-labelledby="course-portfolio-heading" class="floating-card space-y-7 scroll-mt-28">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div class="flex items-baseline gap-2.5">
+            <span class="micro-index">05</span>
+            <h2 id="course-portfolio-heading" class="m-0">Course Portfolio: CS 483</h2>
+          </div>
+          <span
+            class="rounded-full border px-2.5 py-0.5 text-xs font-ui"
+            style="border-color: var(--rule); color: var(--ink-muted);"
+          >
+            Proposed sample course design
+          </span>
+        </div>
+        <p class="m-0 font-subheading text-base font-medium" style="color: var(--ink-primary);">
+          Computational Foundations of Machine Learning
+        </p>
+        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          Upper-division undergraduate course (3 credit hours; paired graduate extension CS 583). Designed to build
+          first-principles fluency in how learning algorithms optimize, generalize, and fail under real constraints.
+        </p>
+      </div>
+
+      <!-- Course metadata -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border p-4 text-sm" style="border-color: var(--rule); background-color: var(--bg-panel);">
+        <div>
+          <span class="micro-index">PREREQUISITES (UA CATALOG)</span>
+          <p class="m-0 mt-1" style="color: var(--ink-primary);">
+            CS 201 (Data Structures &amp; Algorithms), MATH 237 (Linear Algebra), and MATH 355 (Theory of Probability) or GES 255.
+          </p>
+        </div>
+        <div>
+          <span class="micro-index">COURSE GOAL</span>
+          <p class="m-0 mt-1" style="color: var(--ink-secondary);">
+            Equip students to implement core learning algorithms from scratch, diagnose failure modes empirically, and justify model choices.
+          </p>
+        </div>
+        <div>
+          <span class="micro-index">SYLLABUS REFERENCES</span>
+          <p class="m-0 mt-1 space-x-3 font-ui text-xs">
+            <a href="https://ua.simplesyllabus.com/" target="_blank" rel="noopener noreferrer" class="text-link">
+              UA Simple Syllabus ↗
+            </a>
+            <a href="https://catalog.ua.edu/" target="_blank" rel="noopener noreferrer" class="text-link">
+              UA Course Catalog ↗
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Measurable outcomes -->
+      <div class="space-y-3">
+        <span class="micro-index">LEARNING OBJECTIVES &amp; MEASURABLE OUTCOMES</span>
+        <div class="teaching-table-wrap">
+          <table class="teaching-table">
+            <thead>
+              <tr>
+                <th scope="col">Objective</th>
+                <th scope="col">Measurable outcome</th>
+                <th scope="col">Evidence of learning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COURSE_OUTCOMES.map((row) => (
+                <tr>
+                  <td class="font-medium whitespace-nowrap">{row.objective}</td>
+                  <td>{row.outcome}</td>
+                  <td style={{ color: 'var(--ink-secondary)' }}>{row.evidence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive 15-week schedule -->
+      <div class="space-y-3">
+        <span class="micro-index">15-WEEK COURSE TIMETABLE</span>
+        <CourseSchedule client:visible weeks={COURSE_WEEKS} />
+        <p class="m-0 text-xs leading-relaxed" style="color: var(--ink-muted);">
+          <strong>CS 583 graduate extension:</strong> Graduate students complete an additional literature critique and
+          a replication/ablation study on a current venue paper, presented during Week 15.
+        </p>
+      </div>
+
+      <!-- Proportional pastel assessment bar + table -->
+      <div class="space-y-3">
+        <span class="micro-index">ASSESSMENT WEIGHTING (100%)</span>
+        <div
+          className="flex w-full overflow-hidden rounded-xl border"
+          style="border-color: var(--rule); min-height: 44px;"
+          role="img"
+          aria-label="Assessment breakdown: 35% Problem Sets, 30% Capstone Project, 15% Midterm Exam, 10% In-Class Diagnostics, 10% Peer Review and Critique"
+        >
+          {ASSESSMENT_PLAN.map((item) => (
+            <div
+              style={`width: ${item.weight}%; background-color: var(--teaching-chart-${item.color}); border-right: 1px solid var(--teaching-chart-${item.color}-stroke); color: var(--teaching-chart-ink);`}
+              class="flex flex-col items-center justify-center px-1.5 py-2 text-center last:border-r-0"
+              title={`${item.component}: ${item.weight}%`}
+            >
+              <span class="text-xs font-mono font-semibold">{item.weight}%</span>
+              <span class="hidden sm:block text-[0.68rem] leading-tight truncate max-w-full">
+                {item.component}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div class="teaching-table-wrap">
+          <table class="teaching-table">
+            <thead>
+              <tr>
+                <th scope="col">Component</th>
+                <th scope="col">Weight</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">Outcomes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ASSESSMENT_PLAN.map((item) => (
+                <tr>
+                  <td class="font-medium whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span
+                        class="inline-block h-2.5 w-2.5 rounded-sm border"
+                        style={`background-color: var(--teaching-chart-${item.color}); border-color: var(--teaching-chart-${item.color}-stroke);`}
+                        aria-hidden="true"
+                      />
+                      {item.component}
+                    </span>
+                  </td>
+                  <td class="font-mono whitespace-nowrap">{item.weight}%</td>
+                  <td style={{ color: 'var(--ink-secondary)' }}>{item.purpose}</td>
+                  <td class="font-mono text-xs whitespace-nowrap">{item.outcomes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06: Signature assignments -->
+    <section id="signature-assignments" aria-labelledby="signature-assignments-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="flex items-baseline gap-2.5">
+        <span class="micro-index">06</span>
+        <h2 id="signature-assignments-heading" class="m-0">Signature Assignments</h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {SIGNATURE_ASSIGNMENTS.map((item) => (
+          <article class="rounded-xl border p-4 flex flex-col justify-between space-y-3" style="border-color: var(--rule); background-color: var(--bg-panel);">
+            <div class="space-y-2">
+              <h3 class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
+                {item.title}
+              </h3>
+              <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                {item.body}
+              </p>
+            </div>
+            <div class="pt-3 border-t space-y-1.5 text-xs" style="border-color: var(--rule); color: var(--ink-muted);">
+              <p class="m-0"><strong style="color: var(--ink-primary);">Deliverables:</strong> {item.deliverables}</p>
+              <p class="m-0"><strong style="color: var(--ink-primary);">Outcomes:</strong> <span class="font-mono">{item.outcomes}</span></p>
+              <p class="m-0"><strong style="color: var(--ink-primary);">Research link:</strong> {item.researchConnection}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 07: How I structure a class & sample lesson -->
+    <section id="classroom-practice" aria-labelledby="classroom-practice-heading" class="floating-card space-y-7 scroll-mt-28">
+      <div class="space-y-2">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">07</span>
+          <h2 id="classroom-practice-heading" class="m-0">How I Structure a Class &amp; Sample Lesson</h2>
+        </div>
+        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          Every class session begins with a concrete problem or failure case before introducing formal notation,
+          alternating short explanations with live tracing and small-group checks.
+        </p>
+      </div>
+
+      <ClassroomTimeline client:visible blocks50={CLASS_50_BLOCKS} blocks75={CLASS_75_BLOCKS} />
+
+      <!-- Sample lesson -->
+      <div class="pt-4 border-t space-y-4" style="border-color: var(--rule);">
+        <div class="space-y-1">
+          <span class="micro-index">SAMPLE LESSON · WEEK 3, SESSION B (75 MIN)</span>
+          <h3 class="m-0 font-subheading text-[1.08rem] font-semibold" style="color: var(--ink-primary);">
+            Why does gradient descent fail to converge?
+          </h3>
+          <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+            Students predict what happens when step size η crosses the stability boundary, test their prediction on a
+            1D quadratic, and derive the 2/L bound before applying it to real feature-scaling bugs.
+          </p>
+        </div>
+
+        <div class="teaching-table-wrap">
+          <table class="teaching-table">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Activity</th>
+                <th scope="col">What happens</th>
+                <th scope="col">Evidence of learning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SAMPLE_LESSON_ROWS.map((row) => (
+                <tr>
+                  <td class="font-mono whitespace-nowrap">{row.time}</td>
+                  <td class="font-medium">{row.activity}</td>
+                  <td style={{ color: 'var(--ink-secondary)' }}>{row.whatHappens}</td>
+                  <td style={{ color: 'var(--ink-muted)' }}>{row.evidence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <GradientDescentDemo client:visible />
+      </div>
+    </section>
+
+    <!-- 08: Teaching demonstrations & recorded walkthroughs -->
+    <section id="teaching-demos" aria-labelledby="teaching-demos-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="space-y-2">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">08</span>
+          <h2 id="teaching-demos-heading" class="m-0">Teaching Demonstrations &amp; Recorded Walkthroughs</h2>
+        </div>
+        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          Recorded technical seminars and live walkthroughs illustrating how I present system architectures, failure
+          cases, and step-by-step reasoning to mixed technical audiences.
+        </p>
+      </div>
+
+      {teachingVideos.length > 0 && (
         <div class="space-y-8 divide-y" style="border-color: var(--rule);">
           {teachingVideos.map((video) => {
             const startLabel = formatStartLabel(video.start_seconds);
@@ -113,32 +589,25 @@ function formatStartLabel(sec: number): string {
                   </p>
                 </div>
 
-                <div class="md:col-span-7 space-y-3">
-                  <div class="space-y-0.5">
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 class="m-0 font-subheading text-[1.12rem] font-semibold">
-                        {video.title}
-                      </h3>
-                      <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
-                        {video.date}
+                <div class="md:col-span-7 space-y-2.5">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="m-0 font-subheading text-[1.1rem] font-semibold" style="color: var(--ink-primary);">
+                      {video.title}
+                    </h3>
+                    {video.term_or_date && (
+                      <span class="text-xs font-mono" style="color: var(--ink-muted);">
+                        {video.term_or_date}
                       </span>
-                    </div>
-                    <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
-                      {video.role_or_instrument} · <em class="italic">{video.venue}</em>
-                    </p>
+                    )}
                   </div>
-
-                  {video.topics_taught && (
-                    <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
-                      <strong class="font-semibold" style="color: var(--ink-primary);">What was taught.</strong>{' '}
-                      {video.topics_taught}
+                  {(video.role || video.venue || video.institution) && (
+                    <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                      {[video.role, video.venue, video.institution].filter(Boolean).join(' · ')}
                     </p>
                   )}
-
-                  {video.how_taught && (
-                    <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
-                      <strong class="font-semibold" style="color: var(--ink-primary);">How it was taught.</strong>{' '}
-                      {video.how_taught}
+                  {video.summary && (
+                    <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                      {video.summary}
                     </p>
                   )}
                 </div>
@@ -146,134 +615,132 @@ function formatStartLabel(sec: number): string {
             );
           })}
         </div>
-      </section>
-    )}
-
-    <!-- Card 3: Courses Taught & Hands-On Workshops (Excel-driven: entry_type = 'course' | 'workshop') -->
-    {coursesAndWorkshops.length > 0 && (
-      <section id="teaching-experience" aria-labelledby="experience-heading" class="floating-card space-y-5 scroll-mt-28">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">02</span>
-          <h2 id="experience-heading" class="m-0">Teaching Experience &amp; Hands-On Workshops</h2>
-        </div>
-
-        <div class="divide-y" style="border-color: var(--rule);">
-          {coursesAndWorkshops.map((item) => (
-            <article class="py-5 first:pt-0 last:pb-0 space-y-2" style="border-color: var(--rule);">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="m-0 font-subheading text-[1.08rem] font-semibold">
-                  {item.title}
-                </h3>
-                <span class="text-xs font-mono-data" style="color: var(--ink-muted);">
-                  {item.date}
-                </span>
-              </div>
-              <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
-                {item.role_or_instrument}, <em class="italic">{item.venue}</em>
-                {item.location && <> ({item.location})</>}
-              </p>
-              {item.topics_taught && (
-                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
-                  <strong class="font-semibold" style="color: var(--ink-primary);">Topics taught.</strong>{' '}
-                  {item.topics_taught}
-                </p>
-              )}
-              {item.how_taught && (
-                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
-                  <strong class="font-semibold" style="color: var(--ink-primary);">Instructional format.</strong>{' '}
-                  {item.how_taught}
-                </p>
-              )}
-              {item.link_url && (
-                <p class="m-0 pt-0.5 text-sm font-ui">
-                  <a href={item.link_url} target="_blank" rel="noopener noreferrer" class="text-link">
-                    {item.link_label || 'Course materials'}
-                  </a>
-                </p>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- Card 4: How Research Strengthens Teaching, Student Advising & Admissions -->
-    <section id="research-to-teaching" aria-labelledby="research-to-teaching-heading" class="floating-card space-y-5 scroll-mt-28">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">03</span>
-          <h2 id="research-to-teaching-heading" class="m-0">Research Impact on Teaching, Advising &amp; Admissions</h2>
-        </div>
-        <a href="/publications/?pillar=Governed%20agents" class="text-link text-sm font-ui">Related publications</a>
-      </div>
-
-      <p class="m-0 text-[0.97rem] leading-[1.74] prose-justified" style="color: var(--ink-secondary);">
-        My research in grounded retrieval and governed agentic workflows directly shapes how I support classroom
-        instruction, student retention in challenging engineering courses, and university admissions advising. Through
-        projects including ACE-TA, BarkPlug, and virtual teaching assistants for petroleum engineering, my
-        collaborators and I built systems that answer coursework, lab, and campus-resource questions strictly from
-        verified syllabi and university documentation rather than ungrounded model memory.
-      </p>
-
-      {eduPapers.length > 0 && (
-        <ul class="list-none m-0 p-0 divide-y border-t" style="border-color: var(--rule);">
-          {eduPapers.map((paper) => (
-            <li class="py-4 last:pb-0 space-y-1" style="border-color: var(--rule);">
-              <p class="m-0 font-subheading text-[1.02rem] font-semibold leading-snug">
-                <a href={`/publications/${paper.slug}/`} class="text-link">
-                  {paper.title}
-                </a>
-              </p>
-              <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
-                <em class="italic">{paper.venue || `arXiv:${paper.arxiv_id}`}</em>, {paper.year}
-              </p>
-              {paper.summary && (
-                <p class="m-0 pt-0.5 text-[0.92rem] leading-relaxed prose-justified" style="color: var(--ink-secondary);">
-                  {paper.summary}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
       )}
     </section>
 
-    <!-- Card 5: Community Teaching & Volunteering (Yogdaan Foundation NGO) -->
-    {volunteerWorks.length > 0 && (
-      <section id="community-volunteering" aria-labelledby="volunteering-heading" class="floating-card space-y-5 scroll-mt-28">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div class="flex items-baseline gap-2.5">
-            <span class="micro-index">04</span>
-            <h2 id="volunteering-heading" class="m-0">Community Teaching &amp; Volunteering</h2>
-          </div>
-          <span class="accent-green-pill">Volunteering</span>
+    <!-- 09: Teaching assessments & student feedback -->
+    <section id="teaching-assessments" aria-labelledby="teaching-assessments-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="space-y-2">
+        <div class="flex items-baseline gap-2.5">
+          <span class="micro-index">09</span>
+          <h2 id="teaching-assessments-heading" class="m-0">Teaching Assessments &amp; Student Feedback</h2>
         </div>
+        <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+          I treat student feedback as an ongoing diagnostic rather than an end-of-term formality. Short mid-semester
+          check-ins and minute papers let me identify where explanations or assignments are unclear while there is
+          still time to adjust.
+        </p>
+      </div>
 
-        <div class="divide-y" style="border-color: var(--rule);">
-          {volunteerWorks.map((item) => (
-            <article class="py-5 first:pt-0 last:pb-0 space-y-2" style="border-color: var(--rule);">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {['1. Ask', '2. Review responses', '3. Adjust instruction', '4. Check understanding again'].map((step) => (
+          <div
+            class="rounded-xl border px-3 py-2.5 text-center text-xs font-ui font-medium"
+            style="border-color: var(--rule); background-color: var(--bg-panel); color: var(--ink-primary);"
+          >
+            {step}
+          </div>
+        ))}
+      </div>
+
+      {teachingAssessments.length > 0 ? (
+        <div class="space-y-4 divide-y" style="border-color: var(--rule);">
+          {teachingAssessments.map((item) => (
+            <article class="pt-4 first:pt-0 space-y-1.5" style="border-color: var(--rule);">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="m-0 font-subheading text-[1.08rem] font-semibold">
+                <h3 class="m-0 font-subheading text-base font-semibold" style="color: var(--ink-primary);">
                   {item.title}
                 </h3>
-                <span class="text-xs font-mono-data accent-green-text font-medium">
-                  {item.date}
-                </span>
+                {item.term_or_date && (
+                  <span class="text-xs font-mono" style="color: var(--ink-muted);">
+                    {item.term_or_date}
+                  </span>
+                )}
               </div>
-              <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
-                {item.role_or_instrument}, <em class="italic">{item.venue}</em>
-                {item.location && <> ({item.location})</>}
-              </p>
-              {item.topics_taught && (
-                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
-                  <strong class="font-semibold" style="color: var(--ink-primary);">Subjects &amp; focus.</strong>{' '}
-                  {item.topics_taught}
+              {item.summary && (
+                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                  {item.summary}
                 </p>
               )}
-              {item.how_taught && (
-                <p class="m-0 text-[0.95rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
-                  <strong class="font-semibold" style="color: var(--ink-primary);">Volunteering experience.</strong>{' '}
-                  {item.how_taught}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="m-0 text-sm italic" style="color: var(--ink-muted);">
+          Formal instructor-of-record course evaluations will be added here as verified institutional reports become available.
+        </p>
+      )}
+    </section>
+
+    <!-- 10: Inclusive and ethical teaching -->
+    <section id="inclusive-practice" aria-labelledby="inclusive-practice-heading" class="floating-card space-y-6 scroll-mt-28">
+      <div class="flex items-baseline gap-2.5">
+        <span class="micro-index">10</span>
+        <h2 id="inclusive-practice-heading" class="m-0">Inclusive &amp; Ethical Teaching</h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {INCLUSIVE_PRACTICES.map((item) => (
+          <article class="rounded-xl border p-4 space-y-1.5" style="border-color: var(--rule); background-color: var(--bg-panel);">
+            <h3 class="m-0 font-subheading text-[0.98rem] font-semibold" style="color: var(--ink-primary);">
+              {item.title}
+            </h3>
+            <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+              {item.body}
+            </p>
+            {item.linkHref && item.linkLabel && (
+              <p class="m-0 pt-1 text-xs font-ui">
+                <a href={item.linkHref} target="_blank" rel="noopener noreferrer" class="text-link">
+                  {item.linkLabel} ↗
+                </a>
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 11: Research impact on teaching, advising & admissions -->
+    {eduPapers.length > 0 && (
+      <section id="research-to-teaching" aria-labelledby="research-to-teaching-heading" class="floating-card space-y-6 scroll-mt-28">
+        <div class="space-y-2">
+          <div class="flex items-baseline gap-2.5">
+            <span class="micro-index">11</span>
+            <h2 id="research-to-teaching-heading" class="m-0">Research Impact on Teaching, Advising &amp; Admissions</h2>
+          </div>
+          <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+            My research on grounded retrieval and structured AI systems directly informs how I think about classroom
+            support, student advising, and transparent academic assistance.
+          </p>
+        </div>
+
+        <div class="space-y-5 divide-y" style="border-color: var(--rule);">
+          {eduPapers.map((paper) => (
+            <article class="pt-5 first:pt-0 space-y-1.5" style="border-color: var(--rule);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
+                  {paper.url ? (
+                    <a href={paper.url} target="_blank" rel="noopener noreferrer" class="text-link">
+                      {paper.title} ↗
+                    </a>
+                  ) : (
+                    paper.title
+                  )}
+                </h3>
+                {paper.year && (
+                  <span class="text-xs font-mono" style="color: var(--ink-muted);">
+                    {paper.year}
+                  </span>
+                )}
+              </div>
+              {paper.venue && (
+                <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
+                  {paper.venue}
+                </p>
+              )}
+              {paper.summary && (
+                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                  {paper.summary}
                 </p>
               )}
             </article>
@@ -282,32 +749,48 @@ function formatStartLabel(sec: number): string {
       </section>
     )}
 
-    <!-- Card 6: Teaching Assessments & Evaluations (Auto-renders whenever rows with entry_type = 'assessment' are added in Excel) -->
-    {teachingAssessments.length > 0 && (
-      <section id="teaching-assessments" aria-labelledby="teaching-assessments-heading" class="floating-card space-y-4 scroll-mt-28">
-        <div class="flex items-baseline gap-2.5">
-          <span class="micro-index">05</span>
-          <h2 id="teaching-assessments-heading" class="m-0">Teaching Assessments &amp; Evaluations</h2>
+    <!-- 12: Community teaching & volunteering -->
+    {volunteerWorks.length > 0 && (
+      <section id="community-volunteering" aria-labelledby="community-volunteering-heading" class="floating-card space-y-6 scroll-mt-28">
+        <div class="space-y-2">
+          <div class="flex items-baseline gap-2.5">
+            <span class="micro-index">12</span>
+            <h2 id="community-volunteering-heading" class="m-0">Community Teaching &amp; Volunteering</h2>
+          </div>
+          <p class="m-0 teaching-prose text-sm leading-relaxed" style="color: var(--ink-secondary);">
+            Teaching outside the university classroom shaped how I explain fundamentals to learners with varied
+            backgrounds and access to resources.
+          </p>
         </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {teachingAssessments.map((item) => (
-            <article class="border p-4 space-y-1.5" style="border-color: var(--rule); background-color: var(--bg-subtle);">
-              <div class="flex items-baseline justify-between gap-2">
-                <h3 class="m-0 font-subheading text-[1rem] font-semibold">{item.title}</h3>
-                {item.score_or_profile && (
-                  <span class="font-mono-data text-xs font-semibold" style="color: var(--accent-blue);">
-                    {item.score_or_profile}
+
+        <div class="space-y-5 divide-y" style="border-color: var(--rule);">
+          {volunteerWorks.map((item) => (
+            <article class="pt-5 first:pt-0 space-y-1.5" style="border-color: var(--rule);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="m-0 font-subheading text-[1.02rem] font-semibold" style="color: var(--ink-primary);">
+                  {item.title}
+                </h3>
+                {item.term_or_date && (
+                  <span class="text-xs font-mono" style="color: var(--ink-muted);">
+                    {item.term_or_date}
                   </span>
                 )}
               </div>
-              {item.role_or_instrument && (
-                <p class="m-0 text-xs font-ui font-medium" style="color: var(--accent-terracotta);">
-                  {item.role_or_instrument}
+              {(item.role || item.institution || item.venue) && (
+                <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+                  {[item.role, item.institution, item.venue].filter(Boolean).join(' · ')}
                 </p>
               )}
-              {item.how_taught && (
-                <p class="m-0 text-sm leading-relaxed prose-justified" style="color: var(--ink-secondary);">
-                  {item.how_taught}
+              {item.summary && (
+                <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                  {item.summary}
+                </p>
+              )}
+              {item.link_url && (
+                <p class="m-0 text-sm font-ui">
+                  <a href={item.link_url} target="_blank" rel="noopener noreferrer" class="text-link">
+                    {item.link_label || 'Learn more'} ↗
+                  </a>
                 </p>
               )}
             </article>

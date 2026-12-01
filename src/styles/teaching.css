@@ -1,0 +1,100 @@
+/* Scoped pastel chart palette and layout utilities for the Teaching Portfolio page */
+.teaching-page {
+  --teaching-chart-ink: var(--ink-primary);
+  --teaching-chart-blue: #DCE8F7;
+  --teaching-chart-blue-stroke: #4D70A3;
+  --teaching-chart-green: #DDEBD9;
+  --teaching-chart-green-stroke: #527449;
+  --teaching-chart-terracotta: #F5E1D8;
+  --teaching-chart-terracotta-stroke: #A25B45;
+  --teaching-chart-teal: #D9EEEA;
+  --teaching-chart-teal-stroke: #39796F;
+  --teaching-chart-neutral: #E8E7E4;
+  --teaching-chart-neutral-stroke: #706D68;
+  --teaching-chart-lavender: #E9E2F4;
+  --teaching-chart-lavender-stroke: #775C9C;
+}
+
+html[data-theme="dark"] .teaching-page {
+  --teaching-chart-blue: #34465C;
+  --teaching-chart-blue-stroke: #AAC7ED;
+  --teaching-chart-green: #35482F;
+  --teaching-chart-green-stroke: #B5D5A7;
+  --teaching-chart-terracotta: #594139;
+  --teaching-chart-terracotta-stroke: #E8AF99;
+  --teaching-chart-teal: #2C4D48;
+  --teaching-chart-teal-stroke: #9ED6CC;
+  --teaching-chart-neutral: #45433F;
+  --teaching-chart-neutral-stroke: #C4BFB6;
+  --teaching-chart-lavender: #4B405B;
+  --teaching-chart-lavender-stroke: #CBB5E7;
+}
+
+.teaching-prose {
+  max-width: 74ch;
+}
+
+@media (max-width: 639px) {
+  .teaching-page .prose-justified {
+    text-align: left;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
+}
+
+.teaching-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background-color: var(--bg-panel);
+}
+
+.teaching-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.teaching-table th {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.teaching-table td {
+  padding: 0.6rem 0.75rem;
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.teaching-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.teaching-chip-btn {
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--teaching-chart-ink);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.teaching-chip-btn:hover {
+  transform: translateY(-1px);
+}
+
+.teaching-chip-btn[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent-blue);
+}

@@ -39,10 +39,11 @@ const CAPSULE_SECTIONS: Record<Exclude<CapsuleRouteKey, 'updates' | 'other'>, Ca
     { id: 'earlier-works-heading', label: 'Earlier Works', fullTitle: 'Earlier Works (2021–2023)', icon: 'archive' },
   ],
   teaching: [
-    { id: 'teaching-demos', label: 'Demos', fullTitle: 'Teaching Demonstrations & Recorded Walkthroughs', icon: 'video' },
-    { id: 'teaching-experience', label: 'Experience', fullTitle: 'Teaching Experience & Hands-On Workshops', icon: 'experience' },
-    { id: 'research-to-teaching', label: 'Research Impact', fullTitle: 'Research Impact on Teaching, Advising & Admissions', icon: 'impact' },
-    { id: 'community-volunteering', label: 'Volunteering', fullTitle: 'Community Teaching & Volunteering', icon: 'volunteer' },
+    { id: 'teaching-experience', label: 'Experience', fullTitle: 'Teaching Experience & Workshops', icon: 'experience' },
+    { id: 'teaching-philosophy', label: 'Philosophy', fullTitle: 'Autobiography, Toolkit & Philosophy', icon: 'areas' },
+    { id: 'course-portfolio', label: 'Course', fullTitle: 'CS 483 Course Portfolio & Assignments', icon: 'papers' },
+    { id: 'classroom-practice', label: 'Practice', fullTitle: 'Classroom Structure, Lesson & Ethics', icon: 'video' },
+    { id: 'research-to-teaching', label: 'Research & Service', fullTitle: 'Research Impact & Volunteering', icon: 'volunteer' },
   ],
 };
 
