@@ -126,7 +126,11 @@ const fellowshipLine = INTERNSHIPS.map((i) => {
     </div>
 
     <!-- Section 2: At a Glance (sized to fit cleanly below top capsule in one desktop screen) -->
-    <section id="home-glance" aria-label="At a Glance" class="scroll-mt-[110px]">
+    <section
+      id="home-glance"
+      aria-label="At a Glance"
+      class="scroll-mt-[110px] lg:min-h-[calc(100dvh-7.5rem)] lg:flex lg:flex-col lg:justify-center"
+    >
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <!-- Left: unified Research + Knowledge Graph L-tile with Patents in the notch -->
         <div class="lg:col-span-8 flex flex-col">
