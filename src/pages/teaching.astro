@@ -555,15 +555,55 @@ function formatStartLabel(sec: number): string {
         </p>
       </div>
 
-      {teachingVideos.length > 0 && (
-        <div class="space-y-8 divide-y" style="border-color: var(--rule);">
-          {teachingVideos.map((video) => {
+      <div class="space-y-8 divide-y" style="border-color: var(--rule);">
+        <!-- Featured Teaching Demo Video -->
+        <article class="pt-0 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start" style="border-color: var(--rule);">
+          <div class="md:col-span-5 space-y-2">
+            <video
+              controls
+              preload="metadata"
+              playsinline
+              poster="/media/teaching-demo-poster.jpg"
+              class="w-full rounded-xl border bg-black aspect-video object-cover"
+              style="border-color: var(--rule);"
+            >
+              <source src="/media/teaching-demo.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video playback.
+            </video>
+            <p class="m-0 text-xs font-ui" style="color: var(--ink-muted);">
+              Recorded teaching demonstration ·{' '}
+              <a href="/media/teaching-demo.mp4" target="_blank" rel="noopener noreferrer" class="text-link">
+                Open video ↗
+              </a>
+            </p>
+          </div>
+
+          <div class="md:col-span-7 space-y-2.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="m-0 font-subheading text-[1.1rem] font-semibold" style="color: var(--ink-primary);">
+                Teaching Demonstration
+              </h3>
+              <span class="text-xs font-mono" style="color: var(--ink-muted);">
+                Sample Lesson
+              </span>
+            </div>
+            <p class="m-0 text-sm font-ui" style="color: var(--ink-muted);">
+              Recorded classroom walkthrough · Himanshu Tripathi
+            </p>
+            <p class="m-0 text-[0.97rem] leading-[1.72] prose-justified" style="color: var(--ink-secondary);">
+              A recorded teaching demonstration showing how I introduce a concept from a concrete problem, walk
+              through the underlying reasoning step by step, and check understanding before generalizing.
+            </p>
+          </div>
+        </article>
+
+        {teachingVideos.map((video) => {
             const startLabel = formatStartLabel(video.start_seconds);
             const thumbUrl = video.youtube_id
               ? `https://i.ytimg.com/vi/${video.youtube_id}/hqdefault.jpg`
               : '';
             return (
-              <article class="pt-6 first:pt-0 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start" style="border-color: var(--rule);">
+              <article class="pt-6 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start" style="border-color: var(--rule);">
                 <div class="md:col-span-5 space-y-2">
                   {video.youtube_id && (
                     <TalkVideoFacade
@@ -619,8 +659,7 @@ function formatStartLabel(sec: number): string {
               </article>
             );
           })}
-        </div>
-      )}
+      </div>
     </section>
 
     <!-- 09: Teaching assessments & student feedback -->
