@@ -108,11 +108,14 @@ export default function PublicationExplorer({ papers, patents, metrics }: Props)
 
   useEffect(() => {
     if (!hydratedRef.current || typeof window === 'undefined') return;
+    const currentParams = new URLSearchParams(window.location.search);
     const params = new URLSearchParams();
     if (activeTab === 'patents') params.set('tab', 'patents');
     if (pillar !== 'All') params.set('pillar', pillar);
     if (year !== 'All') params.set('year', year);
     if (query.trim()) params.set('q', query.trim());
+    const fromParam = currentParams.get('from');
+    if (fromParam) params.set('from', fromParam);
 
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
