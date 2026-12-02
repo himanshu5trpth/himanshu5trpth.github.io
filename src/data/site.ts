@@ -48,6 +48,10 @@ export const SITE = {
       label: 'OpenReview',
       href: 'https://openreview.net/profile?id=~Himanshu_Tripathi2',
     },
+    {
+      label: 'alphaXiv',
+      href: 'https://www.alphaxiv.org/@himanshu-tripathi',
+    },
   ],
 } as const;
 
