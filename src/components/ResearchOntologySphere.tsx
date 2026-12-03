@@ -216,7 +216,6 @@ export default function ResearchOntologySphere({
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setReducedMotion(true);
-      setUseFlatIndex(true);
     }
     return () => obs.disconnect();
   }, []);
