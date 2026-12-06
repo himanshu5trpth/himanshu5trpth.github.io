@@ -11,7 +11,7 @@ export const SITE = {
   email: 'himanshu5triathi@gmail.com',
   portraitWebp: '/assets/public/portrait.webp',
   portraitJpg: '/assets/public/portrait.jpg',
-  portraitCaption: 'Presenting agentic clinical AI architecture research in San Jose, California (2026).',
+  portraitCaption: 'Presenting A HIPAA-Compliant Architecture for Agentic Clinical AI Systems in San Jose, California (2026).',
   lastReviewed: 'November 2026',
   scholarMetrics: {
     citations: 160,
