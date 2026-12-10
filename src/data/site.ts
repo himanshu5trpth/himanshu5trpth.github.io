@@ -52,6 +52,10 @@ export const SITE = {
       label: 'alphaXiv',
       href: 'https://www.alphaxiv.org/@himanshu-tripathi',
     },
+    {
+      label: 'AI Lounge',
+      href: 'https://ai.lounge.ai/@himanshu5trpth',
+    },
   ],
 } as const;
 
