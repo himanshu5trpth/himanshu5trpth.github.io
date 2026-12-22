@@ -131,7 +131,7 @@ function validateIsoDate(val, sheet, rowNum, field) {
 export async function validateAndNormalizeWorkbook({
   workbookPath,
   rootDir = process.cwd(),
-  asOf = process.env.RELEASE_AS_OF || '2026-11-28',
+  asOf = process.env.RELEASE_AS_OF || '2026-12-22',
   outPath = null,
 } = {}) {
   if (!fs.existsSync(workbookPath)) {

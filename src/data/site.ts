@@ -14,7 +14,7 @@ export const SITE = {
   portraitCaption: 'Presenting A HIPAA-Compliant Architecture for Agentic Clinical AI Systems in San Jose, California (2026).',
   lastReviewed: 'November 2026',
   scholarMetrics: {
-    citations: 160,
+    citations: 176,
     hIndex: 5,
   },
   introParagraph:
